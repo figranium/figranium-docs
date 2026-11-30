@@ -782,6 +782,145 @@ Programmatic control of the managed headful browser session. Use these endpoints
 
 ---
 
+## Frowse sessions
+
+Drive persistent, named [Frowse](/frowse/overview) browser sessions through Figranium Browsers. Frowse returns compact page summaries instead of full DOM dumps and resolves natural-language element descriptions locally with Folate, so an agent can explore or operate a site without authoring a Task.
+
+Docker images include Frowse and its Chromium. For source or npm installs, install it with `pip install frowse` into the Python interpreter Figranium Browsers uses (see [Configuration](/configuration#frowse-browser-sessions)). Instances that support these endpoints report `frowse: true` from `GET /api/capabilities`.
+
+All Frowse endpoints accept a signed-in dashboard session or an API key (see [Authentication](#authentication)). Read endpoints need the `tasks:read` scope and endpoints that run or close sessions need `tasks:run`. Requests are rate-limited per client to `FROWSE_RATE_LIMIT_MAX` per minute (default `600`).
+
+A typical agent loop is `open` → `snapshot` → `click`, `fill`, `type` or `select` → `get`, `wait` or `screenshot` → close the session.
+
+<AccordionGroup>
+  <Accordion title="GET /api/frowse/status">
+    Reports whether the `frowse` Python package is available to the server. Requires `tasks:read`.
+
+    **Response** (`200`):
+
+    ```json
+    {
+      "available": true,
+      "python": "/opt/frowse-venv/bin/python",
+      "version": "0.1.2",
+      "actions": ["open", "back", "forward", "reload", "close", "snapshot", "..."]
+    }
+    ```
+
+    When Frowse is not installed, the endpoint still returns `200` with `"available": false`, `"error": "FROWSE_UNAVAILABLE"` and an installation `hint`.
+  </Accordion>
+
+  <Accordion title="GET /api/frowse/sessions">
+    Lists Frowse sessions on the server and whether each one is still running. Requires `tasks:read`.
+
+    **Response** (`200`):
+
+    ```json
+    {
+      "sessions": [
+        { "session": "default", "alive": true }
+      ]
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="POST /api/frowse/sessions/:session/commands">
+    Runs one Frowse action in the named session. The session starts automatically on its first command and keeps its browser, cookies, tabs and storage until you close it. Requires `tasks:run`.
+
+    Session names must match `[A-Za-z0-9_-]` and be at most 64 characters.
+
+    **Body**:
+
+    ```json
+    {
+      "action": "click",
+      "args": { "selector": "Sign in button" },
+      "options": { "viewport": "1280x800" }
+    }
+    ```
+
+    | Field | Type | Required | Description |
+    | :-- | :-- | :-- | :-- |
+    | `action` | string | Yes | One of `open`, `back`, `forward`, `reload`, `close`, `snapshot`, `query`, `read`, `click`, `dblclick`, `fill`, `type`, `press`, `keyboard`, `hover`, `focus`, `select`, `check`, `uncheck`, `scroll`, `scrollintoview`, `drag`, `upload`, `get`, `is`, `find`, `wait`, `screenshot`, `pdf`, `eval`, `tab`, `frame`, `cookies`, `storage`, `dialog`, `console`, `errors`, `highlight` |
+    | `args` | object | No | Action arguments, matching the [Frowse commands](/frowse/commands). Element targets in `selector` accept a natural-language description, CSS, XPath or an `@eN` ref from `snapshot` |
+    | `options` | object | No | Browser options applied only when the session is first created: `timeoutMs` (1000-120000), `viewport` (for example `"1280x800"`) and `userAgent` (up to 512 characters) |
+
+    **Response** (`200`):
+
+    ```json
+    {
+      "session": "default",
+      "action": "click",
+      "result": { }
+    }
+    ```
+
+    Figranium Browsers applies its own safety rules before a command reaches Frowse:
+
+    - URLs for `open`, `read` and `tab` pass the same SSRF validation as Tasks. Private and internal addresses return `400 FROWSE_URL_NOT_ALLOWED`. A URL without a scheme is treated as `https://`.
+    - `screenshot` and `pdf` write to a server-chosen temporary path and return the file inline as `{ "mimeType", "bytes", "data" }`, where `data` is base64. Files larger than 10 MB return `{ "error": "FROWSE_ARTIFACT_TOO_LARGE", "bytes" }` instead.
+    - `upload` only accepts file names inside the Frowse upload directory (`FROWSE_UPLOAD_DIR`).
+    - CDP endpoints and browser executable paths cannot be set over the API.
+
+    **Error responses**:
+
+    | Status | Error code | Cause |
+    | :-- | :-- | :-- |
+    | `400` | `FROWSE_SESSION_INVALID` | The session name does not match `[A-Za-z0-9_-]{1,64}` |
+    | `400` | `FROWSE_ACTION_INVALID` | Unknown action; the response lists valid `actions` |
+    | `400` | `FROWSE_ARGS_INVALID` | `args` is not an object, an upload file is outside the upload directory, or `cookies` `set` is missing `name` or `value` |
+    | `400` | `FROWSE_OPTIONS_INVALID` | `timeoutMs`, `viewport` or `userAgent` is out of range |
+    | `400` | `FROWSE_URL_NOT_ALLOWED` | The navigation URL failed SSRF validation |
+    | `422` | `FROWSE_COMMAND_FAILED` | Frowse ran the action and it failed (for example, no element matched) |
+    | `429` | `TOO_MANY_REQUESTS` | The client exceeded `FROWSE_RATE_LIMIT_MAX` requests per minute |
+    | `502` | `FROWSE_BAD_RESPONSE` | The Frowse session returned an unreadable response |
+    | `503` | `FROWSE_UNAVAILABLE` | Frowse is not installed or the session could not start |
+    | `504` | `FROWSE_TIMEOUT` | The command did not finish within 120 seconds |
+
+    **Example**:
+
+    ```bash
+    curl -X POST http://localhost:11345/api/frowse/sessions/default/commands \
+      -H "x-api-key: $FIGRANIUM_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"action": "open", "args": {"url": "https://example.com"}}'
+    ```
+  </Accordion>
+
+  <Accordion title="POST /api/frowse/sessions/:session/:action">
+    Shorthand for the commands endpoint. Put the action in the path and send its arguments as the JSON body. An optional `options` field in the body is treated as session `options`. Requires `tasks:run`.
+
+    ```bash
+    curl -X POST http://localhost:11345/api/frowse/sessions/default/fill \
+      -H "x-api-key: $FIGRANIUM_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"selector": "Email address input", "text": "user@example.com"}'
+    ```
+  </Accordion>
+
+  <Accordion title="DELETE /api/frowse/sessions/:session">
+    Closes one Frowse session and frees its browser. Requires `tasks:run`.
+
+    **Response** (`200`):
+
+    ```json
+    { "session": "default", "closed": true }
+    ```
+  </Accordion>
+
+  <Accordion title="DELETE /api/frowse/sessions">
+    Closes every running Frowse session. Requires `tasks:run`.
+
+    **Response** (`200`):
+
+    ```json
+    { "closed": ["default", "checkout"] }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
 ## Schedules
 
 <AccordionGroup>

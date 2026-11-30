@@ -265,6 +265,37 @@ The MCP server exposes rich tools mapped to Browsers' REST API.
 - **`schedule_describe`**
   - Validates and previews schedule execution intervals and next run times without committing changes.
 
+### Frowse browser sessions
+
+MCP v1.7.0 and later can drive a persistent [Frowse](/frowse/overview) browser directly, without authoring a Task. The connected instance must run Figranium Browsers v0.24.0 or later with Frowse installed. Each tool calls the [Frowse session endpoints](/rest-api#frowse-sessions), so the API key needs `tasks:run` (`frowse_status` and `frowse_sessions` only need `tasks:read`).
+
+Every tool except `frowse_status` and `frowse_sessions` accepts an optional `session` name (`[A-Za-z0-9_-]`, up to 64 characters, default `default`). Each session is an isolated browser with its own cookies, tabs, and storage. Element targets in `selector` accept a natural-language description resolved locally by Folate (for example `Sign in button`), a CSS selector, an XPath, or an `@eN` ref from `frowse_snapshot` with `refs: true`.
+
+| Tool | Purpose |
+| :-- | :-- |
+| `frowse_status` | Check whether Frowse is available on the connected instance. |
+| `frowse_sessions` | List Frowse sessions on the server. |
+| `frowse_open` | Open a `url` (starts the session if needed). Optional `wait_until`: `load`, `domcontentloaded` (default), `networkidle`, or `commit`. Private and internal addresses are blocked. |
+| `frowse_snapshot` | Return a compact summary of the current page grouped by landmark. Optional `section`, `max_chars` (default 2200), `refs`, and `interactive`. |
+| `frowse_query` | Rank page elements for a natural-language `prompt` without acting. Optional `top_k` (default 3). |
+| `frowse_read` | Return the visible text of the current page, or of an optional `url`. |
+| `frowse_click` | Click a `selector`. Optional `button`, `modifiers`, and `new_tab`. |
+| `frowse_fill` | Clear an input and set it to `text`. |
+| `frowse_type` | Type `text` key by key into a `selector`. Optional `clear` and `delay`. |
+| `frowse_press` | Press a `key` or chord, such as `Enter` or `Control+A`. |
+| `frowse_select` | Choose an option by `value` or visible label in a dropdown `selector`. |
+| `frowse_hover` | Hover over a `selector`. |
+| `frowse_check` | Check a checkbox or radio button. |
+| `frowse_scroll` | Scroll the page or an optional `selector`. Optional `direction` (default `down`) and `px` (default 500). |
+| `frowse_get` | Read a `prop` of the page or an element: `text`, `html`, `value`, `attr`, `title`, `url`, `count`, `box`, or `styles`. |
+| `frowse_wait` | Wait for exactly one of `selector`, `ms`, `text`, `url`, `load`, or `fn`. |
+| `frowse_screenshot` | Capture a PNG of the page and return it as an image. Optional `full`. |
+| `frowse_tab` | List, open, close, or switch tabs with `subcommand`: `list` (default), `new`, `close`, or `switch`. |
+| `frowse_command` | Run any other Frowse `action` with `args`, such as `back`, `uncheck`, `drag`, `eval`, `frame`, `cookies`, `storage`, `dialog`, `upload`, or `pdf`. Optional `options` (`timeoutMs`, `viewport`, `userAgent`) apply when the session is first created. |
+| `frowse_close` | Close the session and free its browser. Pass `all: true` to close every session. |
+
+A typical loop is `frowse_open`, then `frowse_snapshot`, then `frowse_click` or `frowse_fill` with a plain-language description, then `frowse_snapshot` or `frowse_get` to verify, and `frowse_close` when done. Prefer `frowse_snapshot` over `frowse_screenshot` to keep agent context small. Once a flow works, turn it into a Task for repeatable or scheduled runs.
+
 ---
 
 ## Rich Input Diagnostics & Self-Correction
