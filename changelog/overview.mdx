@@ -6,6 +6,23 @@ sidebarTitle: "Changelog"
 
 Stay up to date with the latest changes to Figranium. For documentation changes, see the source repository directly.
 
+<Update label="2026-11-28" description="Figranium v0.24.0">
+  ## Figranium v0.24.0
+
+  - **Frowse browser sessions over the API**: agents can open and drive persistent, named [Frowse](/frowse/overview) browser sessions through Figranium with new `/api/frowse` routes. Frowse returns compact DOM summaries and resolves natural-language element descriptions locally with Folate. The routes require the `tasks:read` and `tasks:run` API-key scopes, and `/api/capabilities` reports `frowse: true`. Docker images include Frowse and its Chromium; outside Docker, install it with `pip install frowse`.
+  - **Folate selectors in stable builds**: natural-language selectors (plain descriptions, or `folate:` and `ai:` prefixes) are resolved automatically at runtime in action and logic blocks. Figranium now bundles the local Folate runtime and no longer supports a remote Folate endpoint, so selector grounding always runs locally. See [Selectors](/selectors#natural-language-selectors-with-folate).
+  - **Editor updates**: the On Execution trigger block has a new compact design, and deleting an action block now asks for confirmation. Text boxes have consistent height and padding, and dropdowns close when you click outside them.
+  - **CAPTCHA type options**: the CAPTCHA type dropdown adds distorted-text CAPTCHAs and removes the reCAPTCHA v3 option. See [CAPTCHA Solving](/captcha-solving).
+</Update>
+
+<Update label="2026-11-28" description="MCP v1.7.0">
+  ## MCP v1.7.0
+
+  - Added Frowse browser-session tools so agents can drive a browser end to end through Figranium's `/api/frowse` routes: `frowse_open`, `frowse_snapshot`, `frowse_query`, `frowse_read`, `frowse_click`, `frowse_fill`, `frowse_type`, `frowse_press`, `frowse_select`, `frowse_hover`, `frowse_check`, `frowse_scroll`, `frowse_get`, `frowse_wait`, `frowse_screenshot`, `frowse_tab`, `frowse_sessions`, `frowse_close`, `frowse_status`, and the catch-all `frowse_command`.
+  - The server instructions describe the open, snapshot, act, verify, close loop for browser sessions.
+  - Frowse tools require Figranium v0.24.0 or later and are not available with Figranium Cloud API keys. See [MCP Integration](/mcp-integration) and [Frowse](/frowse/overview).
+</Update>
+
 <Update label="2026-11-17" description="MCP v1.6.0">
   ## MCP v1.6.0
 
