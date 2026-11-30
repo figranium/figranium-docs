@@ -19,7 +19,8 @@
     { "name": "Data", "description": "Captures, screenshots, cookies" },
     { "name": "Browser", "description": "Managed browser sessions and inspector" },
     { "name": "Health", "description": "Health check" },
-    { "name": "Templates", "description": "Community templates from the Figranium Templates Hub" }
+    { "name": "Templates", "description": "Community templates from the Figranium Templates Hub" },
+    { "name": "Frowse", "description": "Persistent Frowse browser sessions for agents" }
   ],
   "components": {
     "securitySchemes": {
@@ -735,6 +736,198 @@
           "404": { "description": "No active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
           "409": { "description": "Session ID mismatch", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
           "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/frowse/status": {
+      "get": {
+        "tags": ["Frowse"],
+        "summary": "Check Frowse availability",
+        "description": "Reports whether the frowse Python package is available to the server. Returns 200 with available false when Frowse is not installed. Requires the tasks:read scope.",
+        "responses": {
+          "200": {
+            "description": "Frowse status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": { "type": "boolean" },
+                    "python": { "type": "string", "description": "Python interpreter used to run Frowse" },
+                    "version": { "type": "string" },
+                    "actions": { "type": "array", "items": { "type": "string" } },
+                    "error": { "type": "string", "example": "FROWSE_UNAVAILABLE" },
+                    "hint": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/frowse/sessions": {
+      "get": {
+        "tags": ["Frowse"],
+        "summary": "List Frowse sessions",
+        "description": "Lists Frowse sessions on the server and whether each one is running. Requires the tasks:read scope.",
+        "responses": {
+          "200": {
+            "description": "Sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sessions": { "type": "array", "items": { "type": "object", "properties": { "session": { "type": "string" }, "alive": { "type": "boolean" } } } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "delete": {
+        "tags": ["Frowse"],
+        "summary": "Close all Frowse sessions",
+        "description": "Closes every running Frowse session. Requires the tasks:run scope.",
+        "responses": {
+          "200": {
+            "description": "Closed sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "closed": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/frowse/sessions/{session}": {
+      "delete": {
+        "tags": ["Frowse"],
+        "summary": "Close a Frowse session",
+        "description": "Closes one Frowse session and frees its browser. Requires the tasks:run scope.",
+        "parameters": [
+          { "name": "session", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session": { "type": "string" },
+                    "closed": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid session name (FROWSE_SESSION_INVALID)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "description": "Frowse is not installed (FROWSE_UNAVAILABLE)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/frowse/sessions/{session}/commands": {
+      "post": {
+        "tags": ["Frowse"],
+        "summary": "Run a Frowse command in a persistent browser session",
+        "description": "Runs one Frowse action in the named session, starting the session on its first command. Navigation URLs pass SSRF validation, screenshot and pdf results are returned inline as base64, and upload files must be inside FROWSE_UPLOAD_DIR. Requires the tasks:run scope.",
+        "parameters": [
+          { "name": "session", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": ["open", "back", "forward", "reload", "close", "snapshot", "query", "read", "click", "dblclick", "fill", "type", "press", "keyboard", "hover", "focus", "select", "check", "uncheck", "scroll", "scrollintoview", "drag", "upload", "get", "is", "find", "wait", "screenshot", "pdf", "eval", "tab", "frame", "cookies", "storage", "dialog", "console", "errors", "highlight"]
+                  },
+                  "args": { "type": "object", "additionalProperties": true, "description": "Action arguments. selector accepts a natural-language description, CSS, XPath, or an @eN ref.", "example": { "selector": "Sign in button" } },
+                  "options": {
+                    "type": "object",
+                    "description": "Browser options applied only when the session is first created",
+                    "properties": {
+                      "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+                      "viewport": { "type": "string", "example": "1280x800" },
+                      "userAgent": { "type": "string", "maxLength": 512 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Command result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session": { "type": "string" },
+                    "action": { "type": "string" },
+                    "result": { "type": "object", "additionalProperties": true }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid session, action, args, options or URL (FROWSE_SESSION_INVALID, FROWSE_ACTION_INVALID, FROWSE_ARGS_INVALID, FROWSE_OPTIONS_INVALID, FROWSE_URL_NOT_ALLOWED)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "description": "The Frowse action failed (FROWSE_COMMAND_FAILED)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "Rate limit exceeded (TOO_MANY_REQUESTS)" },
+          "502": { "description": "Unreadable response from Frowse (FROWSE_BAD_RESPONSE)" },
+          "503": { "description": "Frowse is not installed or the session could not start (FROWSE_UNAVAILABLE)" },
+          "504": { "description": "The command timed out (FROWSE_TIMEOUT)" }
+        }
+      }
+    },
+    "/api/frowse/sessions/{session}/{action}": {
+      "post": {
+        "tags": ["Frowse"],
+        "summary": "Run a Frowse action with args as the JSON body",
+        "description": "Shorthand for the commands endpoint. An optional options field in the body is applied as session options. Requires the tasks:run scope.",
+        "parameters": [
+          { "name": "session", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" } },
+          { "name": "action", "in": "path", "required": true, "schema": { "type": "string" }, "example": "click" }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true, "example": { "selector": "Sign in button" } }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Command result" },
+          "400": { "description": "Invalid session, action, args, options or URL", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "description": "The Frowse action failed (FROWSE_COMMAND_FAILED)" },
+          "429": { "description": "Rate limit exceeded (TOO_MANY_REQUESTS)" },
+          "503": { "description": "Frowse is not installed or the session could not start (FROWSE_UNAVAILABLE)" },
+          "504": { "description": "The command timed out (FROWSE_TIMEOUT)" }
         }
       }
     },

@@ -109,6 +109,17 @@ Set `PASSWORD_CACHE_ENABLED=false` in your environment or Docker Compose `enviro
 
 Figranium Browsers uses Playwright Chromium with `playwright-extra` and `puppeteer-extra-plugin-stealth`. The optional CloakBrowser engine was removed in v0.23.0. The `USE_CLOAK_ENGINE` and `CLOAKBROWSER_LICENSE_KEY` environment variables are no longer supported. See [Stealth & Anti-Detection](/stealth-mode#browser-engine).
 
+## Frowse browser sessions
+
+These variables control the [Frowse session endpoints](/rest-api#frowse-sessions) under `/api/frowse`. Docker images install Frowse and its Chromium in an isolated virtual environment and set `FROWSE_PYTHON` and `FROWSE_BROWSERS_PATH` for you. For source or npm installs, run `pip install frowse` in the Python environment Figranium Browsers uses.
+
+| **Variable** | **Default Value** | **Description** |
+| :-- | :-- | :-- |
+| `FROWSE_PYTHON` | Auto-detected | Python interpreter that has the `frowse` package installed. Without it, Figranium Browsers tries `FOLATE_PYTHON`, the bundled Folate virtual environment, then `python3`. Docker images set `/opt/frowse-venv/bin/python`. |
+| `FROWSE_BROWSERS_PATH` | Playwright default | Directory containing the Chromium build Frowse launches. Docker images set `/opt/frowse-browsers`. |
+| `FROWSE_UPLOAD_DIR` | `<temp dir>/figranium-frowse/uploads` | The only directory the Frowse `upload` action can read files from. |
+| `FROWSE_RATE_LIMIT_MAX` | `600` | Max `/api/frowse` requests per client per minute. |
+
 ## CAPTCHA Solving
 
 | **Variable** | **Default Value** | **Description** |
