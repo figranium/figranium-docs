@@ -716,6 +716,73 @@ Programmatic control of the managed headful browser session. Use these endpoints
 
 ---
 
+## Folate
+
+Resolve natural-language element descriptions into selectors with the local [Folate](/folate/overview) runtime. Task actions resolve natural-language selectors automatically (see [Selectors](/selectors#natural-language-selectors-with-folate)). Use these endpoints when an external agent or script needs a selector for HTML it already has.
+
+<AccordionGroup>
+  <Accordion title="GET /api/folate/status">
+    Reports whether the local Folate runtime is available on this instance. Requires the `tasks:read` scope.
+
+    **Response** (`200`):
+
+    ```json
+    {
+      "available": true,
+      "mode": "local",
+      "providers": ["CPUExecutionProvider"]
+    }
+    ```
+
+    When the runtime cannot start, the endpoint still returns `200` with `available: false` and an `error` message.
+  </Accordion>
+
+  <Accordion title="POST /api/folate/resolve">
+    Ranks the interactive elements in the supplied HTML against a natural-language query and returns the best selector plus ranked matches. Requires the `tasks:run` scope.
+
+    **Body**:
+
+    ```json
+    {
+      "query": "the Search Flights button",
+      "html": "<html>...</html>",
+      "topK": 3,
+      "maxCandidates": 48
+    }
+    ```
+
+    | Field | Type | Required | Description |
+    | :-- | :-- | :-- | :-- |
+    | `query` | string | Yes | Element description, up to 1,000 characters. A `folate:` or `ai:` prefix is stripped. |
+    | `html` | string | Yes | Page HTML to search, up to 5 MiB. |
+    | `topK` | integer | No | Number of matches to return, 1 to 20. Defaults to `3`. `top_k` is also accepted. |
+    | `maxCandidates` | integer | No | Maximum interactive elements scored, 1 to 200. Defaults to `48`. `max_candidates` is also accepted. |
+
+    **Response** (`200`): `selector`, `score`, `logit` and `element` describe the top match (`null` when nothing matched), and `matches` lists all ranked matches, highest score first.
+
+    **Error responses**:
+
+    | Status | Error code | Cause |
+    | :-- | :-- | :-- |
+    | `400` | `FOLATE_QUERY_INVALID` | `query` is missing, empty, or longer than 1,000 characters |
+    | `400` | `FOLATE_HTML_INVALID` | `html` is missing, empty, or larger than 5 MiB |
+    | `400` | `FOLATE_TOP_K_INVALID` | `topK` is not an integer from 1 to 20 |
+    | `400` | `FOLATE_MAX_CANDIDATES_INVALID` | `maxCandidates` is not an integer from 1 to 200 |
+    | `503` | `FOLATE_UNAVAILABLE` | The Folate Python package or runtime is not installed on the host |
+
+    **Example**:
+
+    ```bash
+    curl -X POST http://localhost:11345/api/folate/resolve \
+      -H "x-api-key: $FIGRANIUM_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"query": "the Sign in button", "html": "<button id=\"login\">Sign in</button>"}'
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
 ## Inspector
 
 <AccordionGroup>

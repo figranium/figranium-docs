@@ -143,6 +143,18 @@ These variables control the [Frowse session endpoints](/rest-api#frowse-sessions
   See [CAPTCHA Solving](/captcha-solving) for the full feature reference, including the task-level auto-solve toggle and troubleshooting.
 </Tip>
 
+## Folate selector resolution
+
+Figranium Browsers resolves [natural-language selectors](/selectors#natural-language-selectors-with-folate) with a local [Folate](/folate/overview) runtime. There is no remote endpoint option. Docker images include the Folate Python package and model. Source and npm installs install the `folate` package into `~/.figranium/folate-venv` during `postinstall` when Python 3 is available.
+
+| **Variable** | **Default Value** | **Description** |
+| :-- | :-- | :-- |
+| `FOLATE_PYTHON` | `~/.figranium/folate-venv` Python, then `python3` | Python interpreter used to run Folate. |
+| `FOLATE_MODEL_DIR` | `/opt/folate-model` in Docker | Local Folate model directory. When unset outside Docker, Folate downloads the model from Hugging Face on first use. |
+| `FIGRANIUM_SKIP_FOLATE_INSTALL` | — | Set to `1` to skip the Folate install during `postinstall`. |
+
+Check `GET /api/folate/status` to confirm the runtime is available. See [REST API](/rest-api#folate).
+
 ## Database (PostgreSQL)
 
 | **Variable** | **Default Value** | **Description** |

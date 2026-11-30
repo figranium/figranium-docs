@@ -18,6 +18,7 @@
     { "name": "Credentials", "description": "Third-party integration credentials (e.g. Baserow)" },
     { "name": "Data", "description": "Captures, screenshots, cookies" },
     { "name": "Browser", "description": "Managed browser sessions and inspector" },
+    { "name": "Folate", "description": "Natural-language selector resolution with the local Folate runtime" },
     { "name": "Health", "description": "Health check" },
     { "name": "Templates", "description": "Community templates from the Figranium Templates Hub" },
     { "name": "Frowse", "description": "Persistent Frowse browser sessions for agents" }
@@ -665,6 +666,47 @@
           "200": { "description": "Password", "content": { "application/json": { "schema": { "type": "object", "properties": { "password": { "type": "string" } } } } } },
           "404": { "$ref": "#/components/responses/NotFound" },
           "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/folate/status": {
+      "get": {
+        "tags": ["Folate"],
+        "summary": "Check Folate runtime availability",
+        "description": "Reports whether the local Folate runtime is available. Requires the tasks:read scope. Returns 200 with available: false and an error message when the runtime cannot start.",
+        "responses": {
+          "200": { "description": "Folate status", "content": { "application/json": { "schema": { "type": "object", "properties": { "available": { "type": "boolean" }, "mode": { "type": "string", "enum": ["local"] }, "providers": { "type": "array", "items": { "type": "string" } }, "error": { "type": "string" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/folate/resolve": {
+      "post": {
+        "tags": ["Folate"],
+        "summary": "Resolve a natural-language element description to selectors",
+        "description": "Ranks interactive elements in the supplied HTML against the query with the local Folate runtime. Requires the tasks:run scope.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["query", "html"], "properties": {
+            "query": { "type": "string", "maxLength": 1000, "description": "Natural-language element description. A folate: or ai: prefix is stripped." },
+            "html": { "type": "string", "description": "Page HTML to search, up to 5 MiB." },
+            "topK": { "type": "integer", "minimum": 1, "maximum": 20, "default": 3, "description": "Number of matches to return. top_k is also accepted." },
+            "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 200, "default": 48, "description": "Maximum interactive elements scored. max_candidates is also accepted." }
+          } } } }
+        },
+        "responses": {
+          "200": { "description": "Top match and ranked matches", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "selector": { "type": "string", "nullable": true },
+            "score": { "type": "number", "nullable": true },
+            "logit": { "type": "number", "nullable": true },
+            "element": { "type": "object", "nullable": true, "additionalProperties": true },
+            "matches": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+          } } } } },
+          "400": { "description": "FOLATE_QUERY_INVALID, FOLATE_HTML_INVALID, FOLATE_TOP_K_INVALID or FOLATE_MAX_CANDIDATES_INVALID", "content": { "application/json": { "schema": { "type": "object", "properties": { "error": { "type": "string" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" },
+          "503": { "description": "FOLATE_UNAVAILABLE: the Folate runtime is not installed", "content": { "application/json": { "schema": { "type": "object", "properties": { "error": { "type": "string" } } } } } }
         }
       }
     },
