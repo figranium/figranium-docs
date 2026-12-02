@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: figranium/figranium
+          repository: figranium/browsers
           path: .figranium
       - uses: actions/setup-node@v4
         with:
