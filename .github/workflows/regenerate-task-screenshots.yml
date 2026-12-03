@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: figranium/browsers
+          ref: main
           path: .figranium
       - uses: actions/setup-node@v4
         with:
