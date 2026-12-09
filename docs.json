@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "Figranium",
   "colors": {
-    "primary": "#2563EB",
-    "light": "#ffffff",
-    "dark": "#2563EB"
+    "primary": "#824A75",
+    "light": "#F68BCC",
+    "dark": "#824A75"
   },
   "navigation": {
     "products": [
@@ -456,7 +456,8 @@
   ],
   "background": {
     "color": {
-      "dark": "#101114"
+      "light": "#FFF9FC",
+      "dark": "#211820"
     }
   }
 }
