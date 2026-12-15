@@ -1,24 +1,60 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
-/* Replace JetBrains Mono with Space Mono as the monospace */
-code, pre, .font-mono, kbd, samp {
-  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+@font-face {
+  font-family: 'Bubblgum Sans';
+  src: url('https://cdn.jsdelivr.net/npm/bubblgum@0.1.0/fonts/webfonts/BubblgumSans-Variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
 }
 
-::-webkit-scrollbar {
-  width: 5px;
+:root {
+  --fig-docs-surface: #ffecfe;
+  --fig-docs-text: #371b32;
+  --fig-docs-muted: #69405e;
+  --fig-docs-focus: #824a75;
+  --fig-docs-scrollbar: #d9a9c9;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.dark {
+  --fig-docs-surface: #371b32;
+  --fig-docs-text: #ffecfe;
+  --fig-docs-muted: #d9a9c9;
+  --fig-docs-focus: #f68bcc;
+  --fig-docs-scrollbar: #824a75;
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-}
-
-* {
+body {
+  font-family: 'Bubblgum Sans', system-ui, sans-serif;
+  color: var(--fig-docs-text);
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  scrollbar-color: var(--fig-docs-scrollbar) transparent;
+}
+
+#content-container h1,
+#content-container h2,
+#content-container h3 {
+  font-variation-settings: 'ROND' 100;
+}
+
+code, pre, .font-mono, kbd, samp {
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace !important;
+}
+
+#search-bar-entry {
+  border-radius: 9999px;
+  border-color: transparent;
+  background: var(--fig-docs-surface);
+  color: var(--fig-docs-muted);
+  box-shadow: none;
+}
+
+#navigation-items a {
+  border-radius: 9999px;
+}
+
+#search-bar-entry:focus-visible,
+#navigation-items a:focus-visible {
+  outline: 2px solid var(--fig-docs-focus);
+  outline-offset: 2px;
 }

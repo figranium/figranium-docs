@@ -425,7 +425,10 @@
     "library": "tabler"
   },
   "fonts": {
-    "family": "Questrial"
+    "family": "Bubblgum Sans",
+    "source": "https://cdn.jsdelivr.net/npm/bubblgum@0.1.0/fonts/webfonts/BubblgumSans-Variable.woff2",
+    "format": "woff2",
+    "weight": 400
   },
   "description": "Open-source browser automation tools: Figranium Browsers for visual, self-hosted Tasks, Frowse for token-lean agent browsing, Fiptcha for local CAPTCHA solving, and Folate for neural DOM element grounding.",
   "navbar": {
@@ -457,7 +460,7 @@
   "background": {
     "color": {
       "light": "#FFF9FC",
-      "dark": "#211820"
+      "dark": "#21131F"
     }
   }
 }
