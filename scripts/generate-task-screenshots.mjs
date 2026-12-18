@@ -103,12 +103,27 @@ const headers = {
   cookie: `${sessionName}=${sessionValue}`,
 };
 const hubBase = 'https://templates.figranium.dev';
+// The Hub can briefly return gateway or database errors. Retry only transient
+// failures, then fail clearly instead of publishing incomplete tour screenshots.
+async function fetchHub(url) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (response.ok || (response.status !== 429 && response.status < 500) || attempt === 3) return response;
+      console.warn(`Templates Hub returned ${response.status}; retrying ${url}`);
+    } catch (error) {
+      if (attempt === 3) throw error;
+      console.warn(`Templates Hub request failed; retrying ${url}: ${error.message}`);
+    }
+    await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+  }
+}
 const hubItems = [];
 let next = `${hubBase}/api/presets`;
 const visited = new Set();
 while (next && !visited.has(next)) {
   visited.add(next);
-  const response = await fetch(next);
+  const response = await fetchHub(next);
   if (!response.ok) throw new Error(`Templates Hub request failed: ${response.status} ${next}`);
   const body = await response.json();
   const items = Array.isArray(body) ? body
@@ -126,7 +141,7 @@ for (const [index, item] of hubItems.entries()) {
     : await (async () => {
         const id = item.id ?? item.uuid ?? item.slug;
         if (!id) throw new Error('Templates Hub entry missing an identifier');
-        const response = await fetch(`${hubBase}/api/presets/${encodeURIComponent(id)}`);
+        const response = await fetchHub(`${hubBase}/api/presets/${encodeURIComponent(id)}`);
         if (!response.ok) throw new Error(`Template fetch failed: ${response.status} ${id}`);
         return response.json();
       })();
