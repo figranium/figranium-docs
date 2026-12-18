@@ -102,7 +102,7 @@ const headers = {
   origin: apiBaseUrl,
   cookie: `${sessionName}=${sessionValue}`,
 };
-const hubBase = 'https://templates.figranium.dev';
+const hubBase = process.env.FIGRANIUM_TEMPLATES_URL ?? 'https://templates.figranium.dev';
 // The Hub can briefly return gateway or database errors. Retry only transient
 // failures, then fail clearly instead of publishing incomplete tour screenshots.
 async function fetchHub(url) {
