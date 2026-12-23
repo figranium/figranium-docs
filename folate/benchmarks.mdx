@@ -1,35 +1,104 @@
 ---
 title: "Folate Benchmarks"
 sidebarTitle: "Benchmarks"
-description: "Folate accuracy and CPU latency on the Mind2Web test splits, and how it compares with a frontier LLM."
+description: "External evaluation of Folate INT8 on Web UI Grounding Core Sample, with lexical baselines, CPU latency, calibration, significance, and limitations."
 ---
 
-Folate is evaluated on the three standard Mind2Web generalization splits across **6,037 action steps** on real-world web pages, using the INT8 ONNX model on CPU.
+Folate is evaluated on the external [Web UI Grounding Core Sample](https://huggingface.co/datasets/DattoResearch/web-ui-grounding-core-sample/tree/6f6be50b7b72) dataset. This is the primary evidence for Folate's generalization beyond Mind2Web, the dataset used for fine-tuning.
 
-## Mind2Web results
+## External grounding results
 
-| Split | Description | Steps | Avg candidates | Top-1 | Top-3 | Top-5 | MRR | Latency (2 vCPU) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `test_task` | Unseen tasks on seen websites | 1,256 | 50.0 | **93.31%** | 97.61% | 98.33% | 0.9566 | 2,309.9 ms/step |
-| `test_website` | Unseen websites | 955 | 50.0 | **88.90%** | 95.92% | 96.65% | 0.9274 | 4,328.2 ms/step |
-| `test_domain` | Unseen domains and verticals | 3,826 | 49.8 | **92.08%** | 97.28% | 98.61% | 0.9491 | 2,431.0 ms/step |
+Folate INT8 ranks the correct element first on **93 of 100 action steps**. Combining BM25 retrieval with Folate reranking of the top ten candidates yields **94 of 100**.
 
-Overall Top-1 accuracy is **91.83%**.
+| Method | Top-1 | Top-3 | MRR |
+| :-- | --: | --: | --: |
+| Keyword overlap | 80% | 97% | 0.8849 |
+| BM25 | 89% | 98% | 0.9392 |
+| TF-IDF | 91% | 100% | 0.9550 |
+| **Folate INT8** | **93%** | **100%** | **0.9650** |
+| **BM25 + Folate (Top-10)** | **94%** | **100%** | **0.9700** |
 
-## Methodology
+The full Folate configuration improves observed Top-1 accuracy by 13 percentage points over keyword overlap, 4 over BM25, and 2 over TF-IDF. The hybrid configuration improves observed Top-1 accuracy by one additional percentage point. These are measured differences on this particular sample, not claims of statistically significant improvement over every baseline.
 
-- **Task**: at each step the model receives the task instruction, action history, and up to 50 candidate DOM elements, and outputs a relevance logit per candidate.
-- **Top-k**: share of steps where a ground-truth element appears in the top *k* results.
-- **MRR**: mean reciprocal rank of the highest-ranked ground-truth element.
-- **Hardware**: end-to-end latency per step on 2 vCPUs with no GPU. `test_website` is slower because unseen site templates produce longer tokenized attribute sequences, not more candidates.
+## Evaluation methodology
 
-## Comparison with GPT-6 Luna
+| Property | Value |
+| :-- | :-- |
+| Dataset | DattoResearch/Web UI Grounding Core Sample |
+| Revision | `6f6be50b7b72` |
+| Action steps | 100 |
+| Unique URLs | 100 |
+| Domains | 10 |
+| Candidate pairs | 2,573 |
+| Mean candidates per step | 25.73 |
+| Task | Direct single-step click grounding |
 
-| Model | Type | Mind2Web accuracy | Runtime | Cost |
-| :--- | :--- | :---: | :--- | :--- |
-| Folate (`folate-int8`) | Specialized DOM cross-encoder (~107 MB) | 88.90% to 93.31% Top-1 | Local CPU, 180 to 250 MB RAM | $0 (self-hosted) |
-| GPT-6 Luna | Frontier LLM (Decisions API) | 81.2% to 81.8% | Cloud API, ~326 ms median | ~$0.10 per 1,000 decisions |
+The evaluation ranks supplied candidate elements against natural-language click instructions. Full Folate scores the candidate set with its INT8 neural cross-encoder. The hybrid configuration uses BM25 to select candidates for neural reranking.
+
+- **Top-1 accuracy:** share of steps where the correct element ranks first.
+- **Top-3 accuracy:** share of steps where a correct element is among the first three results.
+- **Mean reciprocal rank (MRR):** mean of the reciprocal rank of the first correct result across steps.
 
 <Note>
-Folate is evaluated on text-based Mind2Web DOM candidates, while GPT-6 Luna's scores are on multimodal, screenshot-based Mind2Web action selection. GPT-6 Luna is a general model that can plan multi-step tasks; Folate is specialized for single-step element grounding.
+No domain overlap with Mind2Web was reported. However, exact training-example independence has not been established. The dataset publisher also describes the public 100-row sample as a head slice rather than a representative split sample. The results should therefore be interpreted as an external evaluation on this specific sample, not a universally unbiased or independently reproduced measure of generalization.
 </Note>
+
+## CPU performance
+
+| Configuration | Top-1 | Mean latency per step |
+| :-- | --: | --: |
+| Full Folate | 93% | 450.5 ms (measured) |
+| Hybrid Top-5 | 93% | 88.8 ms (estimated) |
+| Hybrid Top-10 | 94% | 176.7 ms (estimated) |
+| Hybrid Top-15 | 94% | 258.2 ms (estimated) |
+
+The Top-10 hybrid configuration has an estimated 2.55× speedup relative to the measured full Folate latency. The hybrid latency figures are estimates, not directly timed runs.
+
+| Evaluation environment | Specification |
+| :-- | :-- |
+| Processor | Intel Xeon Platinum 8481C |
+| Logical cores | 2 |
+| Runtime | ONNX Runtime 1.32.0 |
+| Precision | Dynamic INT8 |
+| Batch size | 1 |
+| Peak evaluation process RSS | 344.3 MB |
+
+The peak memory figure covers the evaluation process. It does not represent model weights alone or total browser-plus-model memory usage.
+
+## Statistical significance
+
+Paired exact McNemar tests compare correctness on the same action steps.
+
+| Comparison | p-value |
+| :-- | --: |
+| Folate vs keyword overlap | 0.00098 |
+| Folate vs BM25 | 0.21875 |
+| Folate vs TF-IDF | 0.625 |
+| Hybrid Top-10 vs full Folate | 1.0 |
+
+At a nominal significance level of 0.05, Folate's advantage over keyword overlap is statistically significant. The observed advantages over BM25 and TF-IDF and the difference between hybrid and full Folate are not statistically significant.
+
+## Confidence calibration
+
+Transferred Platt scaling was evaluated using expected calibration error (ECE). Lower values indicate closer agreement between predicted confidence and observed correctness.
+
+| Calibration level | Naive sigmoid | Transferred Platt scaling |
+| :-- | --: | --: |
+| Candidate level | 0.4917 | 0.0112 |
+| Selected target | 0.2664 | 0.1448 |
+
+The selected-target ECE remains higher than the candidate-level ECE. Treat predicted confidence as an aid to decision-making rather than a guarantee; verify important or ambiguous target selections.
+
+## Evaluation scope and previous results
+
+Folate is a specialized element ranker, not an end-to-end browser agent. This benchmark measures single-step click grounding and does not establish success on multi-step tasks, unrestricted DOM retrieval, visual grounding or other action types.
+
+Earlier internal validation exhibited training-validation overlap and is not used as primary generalization evidence. Mind2Web remains the model's fine-tuning dataset and an available evaluation pipeline, but the external results above replace the earlier benchmark figures as our primary reported evidence.
+
+The previous comparison with a frontier language model used different input modalities and task definitions. It is not a like-for-like benchmark and is not included in the main results.
+
+## Sources
+
+- [Folate model card on Hugging Face](https://huggingface.co/figranium/folate#evaluation--benchmarks): reported accuracy, inference latency, calibration and statistical significance.
+- [Folate repository](https://github.com/figranium/folate#evaluation--benchmarks): evaluation summary and model implementation.
+- [Web UI Grounding Core Sample dataset card (pinned revision)](https://huggingface.co/datasets/DattoResearch/web-ui-grounding-core-sample/blob/6f6be50b7b72/README.md): sample selection, dataset provenance and limitations.
