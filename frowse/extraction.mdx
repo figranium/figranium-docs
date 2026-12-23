@@ -1,0 +1,45 @@
+---
+title: "Extract text and structured data"
+sidebarTitle: "Data extraction"
+description: "Read specific text, attributes and form values, use bounded DOM evaluation for structured results, and hand verified selectors to a bulk script."
+keywords: ["extraction","structured data","scraping","eval"]
+---
+
+Frowse is designed to help you discover and read data without putting entire pages into an agent's context. Prefer a targeted read, and use a compact JavaScript expression when you need several related fields.
+
+## Read specific properties
+
+```bash
+frowse open https://example.com
+frowse get text h1
+frowse get attr a href
+frowse get count a
+frowse get title
+frowse get url
+```
+
+Use `get value` for form fields, `get html` for a specific element's inner HTML, and `get attr <target> <attribute>` for attributes such as `href` or `data-id`. A selector can be a verified CSS selector, XPath, ref or Folate description where appropriate. A target that matches multiple nodes generally reads the first; `get count` returns the number of matches.
+
+## Return small structured results
+
+```bash
+frowse --json eval 'Array.from(document.querySelectorAll("a")).slice(0, 10).map(a => ({text: a.innerText.trim(), url: a.href}))'
+```
+
+The JSON response wraps the resulting array in `data.result`. Use `slice` or narrower selectors so the result includes only the required records. Use page-scoped JavaScript for public or authorized data, not secrets or arbitrary scripts from untrusted pages.
+
+## Read a document
+
+`frowse read` returns text from the active page. With `frowse read <url>` and no initialized browser context in that named session, Frowse fetches the URL directly and returns at most 8,000 characters of the decoded response. This may be raw HTML rather than rendered article text. If the context is already initialized, the command navigates and reads rendered body text instead.
+
+Use targeted `get text` when you only need one section. Avoid reading the full body or full HTML repeatedly because navigation and boilerplate can dominate the agent context.
+
+## Hand off repeatable extraction
+
+1. Open a sample page and inspect its structure with `snapshot`.
+2. Use `query --json` or known markup to identify selectors.
+3. Confirm the selector count and inspect a few representative records.
+4. Use a regular script, such as Playwright, to loop over permitted pages using the verified selectors. Return only needed fields to the agent.
+5. Revalidate the selectors when the page layout changes.
+
+Respect site access requirements and data-handling obligations. Frowse reduces agent context consumption; it does not grant permission to collect data or remove network and compute costs.

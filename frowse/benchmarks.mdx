@@ -24,3 +24,24 @@ Both agents completed all three workflows end to end and reached identical verif
   2. **Hacker News:** Find the top 3 stories with at least 50 points (title, points, comment count), open the comments of the highest-scoring one, and extract the first top-level comment's author and a short excerpt.
   3. **crates.io:** Search for `ort`, open the crate page, and report the latest version, release date, license, and repository URL.
 </Accordion>
+
+## Measurement scope and interpretation
+
+The baseline comparison uses Frowse 0.1.0 and agent-browser 0.43.0. The benchmark measures browser CLI stdout/stderr tokenized with `o200k_base`, not every token consumed by the agent, overall latency, memory, API charges or task success on a broad benchmark suite. The reported 74.5% aggregate reduction is calculated as `1 - 19011 / 74520`; it is a weighted total, not an average of the three percentages.
+
+| Metric | Frowse | agent-browser |
+| --- | --: | --: |
+| Total CLI steps | 100 | 58 |
+| Total browser output tokens | 19,011 | 74,520 |
+| Mean output tokens per step (rounded) | 190 | 1,285 |
+
+Frowse's strategy trades additional small observations and actions for less output per step. If the workflow needs large bulk extraction, use the [targeted extraction and script handoff pattern](/frowse/extraction). If it uses repeated element references, benchmark `snapshot --refs` separately because that changes the observation size.
+
+## Evaluate on your own workload
+
+1. Choose task prompts with objective completion criteria and equivalent browser starting state.
+2. Record CLI and model versions, skill setup, number of actions, wall-clock duration and completion result.
+3. Count stdout and stderr using the same tokenizer for each tool; record skill reads separately if your accounting excludes them from browser steps.
+4. Report failures and incorrect outcomes alongside token counts. Re-run tasks to understand variability.
+
+The published results are evidence for the three measured workloads, not a guarantee of savings for any page or agent. Folate runs locally without a per-grounding API request, but browser execution, model inference and agent reasoning still consume computational resources.

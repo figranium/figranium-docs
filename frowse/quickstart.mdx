@@ -1,0 +1,55 @@
+---
+title: "Get started with Frowse"
+sidebarTitle: "Quickstart"
+description: "Open a page, inspect a compact snapshot, perform a deterministic browser interaction, verify the result, and close your first Frowse session."
+keywords: ["quickstart","browser automation","CLI"]
+---
+
+Use Frowse to inspect a live browser and perform a sequence of actions from your terminal. This walkthrough starts with a public page, then uses a self-contained practice page so you can try a form without submitting anything to a remote website.
+
+## Open and inspect a page
+
+After [installing Frowse](/frowse/installation), run:
+
+```bash
+frowse --version
+frowse --session tutorial open https://example.com
+frowse --session tutorial snapshot
+frowse --session tutorial get title
+frowse --session tutorial get text h1
+```
+
+The heading should read `Example Domain`. The second and subsequent commands reuse the named browser session. You do not need to start Chromium separately.
+
+## Try an interaction
+
+Open this local, self-contained HTML document in the same session. It contains a package search field and a button that copies the entered value into a result paragraph.
+
+```bash
+frowse --session tutorial open 'data:text/html,%3Ctitle%3EFrowse%20practice%3C%2Ftitle%3E%3Cmain%3E%3Ch1%3EPackage%20finder%3C%2Fh1%3E%3Cform%20id%3D%22search%22%20onsubmit%3D%22event.preventDefault()%3Bdocument.getElementById(%27result%27).textContent%3Ddocument.getElementById(%27package%27).value%22%3E%3Clabel%20for%3D%22package%22%3EPackage%20name%3C%2Flabel%3E%3Cinput%20id%3D%22package%22%20type%3D%22search%22%3E%3Cbutton%3ERun%20search%3C%2Fbutton%3E%3Cp%20id%3D%22result%22%3E%3C%2Fp%3E%3C%2Fform%3E%3C%2Fmain%3E'
+frowse --session tutorial snapshot
+frowse --session tutorial fill '#package' 'folate'
+frowse --session tutorial click 'button'
+frowse --session tutorial get text '#result'
+```
+
+The last command should print `folate`. This example uses explicit CSS selectors to make the result deterministic.
+
+## Try natural-language grounding
+
+On the practice page, compare Folate's ranked candidates before acting:
+
+```bash
+frowse --session tutorial query "Package name search input in form" --top-k 3
+frowse --session tutorial query "Run search button in form" --json
+```
+
+Use the returned selector when you want precise targeting, or pass the descriptive prompt to an action. Rankings can differ by model version; check the candidate rather than assuming that the first result is always correct.
+
+## Clean up
+
+```bash
+frowse --session tutorial close
+```
+
+The session ends and its owned browser context is closed. See [snapshots](/frowse/snapshots), [element targeting](/frowse/element-targeting), and [sessions](/frowse/sessions) for the next steps.

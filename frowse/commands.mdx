@@ -1,65 +1,129 @@
 ---
-title: "Frowse Commands"
+title: "Frowse CLI command reference"
 sidebarTitle: "Commands"
-description: "Reference for Frowse CLI commands, aliases, and global flags."
+description: "Look up Frowse CLI commands, aliases, targeting syntax, command-specific options, global flags and the browser-session settings they control."
+keywords:
+  - "CLI reference"
+  - "commands"
+  - "flags"
+  - "syntax"
 ---
 
-Every command that takes a target accepts a natural-language Folate prompt, a CSS selector, an XPath, or an `@eN` ref from `snapshot --refs`.
+Frowse exposes a command-line interface for navigating Chromium, inspecting the DOM, acting on elements and managing sessions. This reference follows the Frowse 0.1.2 command parser and browser implementation.
 
-## Commands
+```text
+frowse [global-options] <command> [arguments]
+```
 
-| Command | Description |
-| :--- | :--- |
-| `open <url>` | Launch the browser and navigate. Aliases: `goto`, `navigate`. |
-| `snapshot` / `summary` | Lightweight, Folate-ready DOM summary. Flags: `--section <name>`, `--max-chars <n>` (default 2200), `--refs`. |
-| `query <prompt>` / `folate` | Query Folate for ranked selectors without acting. Flag: `--top-k N` (default 3). |
-| `click <target>` | Click an element. Flags: `--button`, `--modifiers`, `--new-tab`. `dblclick` is also available. |
-| `fill <target> <text>` | Clear and fill an input. |
-| `type <target> <text>` | Type into an element. Flags: `--clear`, `--delay <ms>`. |
-| `select <target> <value>` | Select a dropdown option by value or label. |
-| `press <key>` | Press a key. Alias: `key`. |
-| `hover`, `focus`, `check`, `uncheck`, `scrollintoview`, `highlight` | Act on a single target. |
-| `scroll <direction> [px]` | Scroll `up`, `down`, `left`, or `right` (default 500 px). Flag: `--selector <sel>`. |
-| `drag <src> <dst>` | Drag one element onto another. |
-| `upload <target> <files...>` | Upload files to a file input. |
-| `get <prop> [target]` | Read `text`, `html`, `value`, `attr`, `title`, `url`, `count`, `box`, or `styles`. |
-| `is <state> <target>` | Check `visible`, `enabled`, or `checked`. |
-| `wait <target>` | Wait for a target or a number of ms. Flags: `--text`, `--url`, `--load`, `--fn`, `--state`. |
-| `read [url]` | Readable article text for the active tab, or fetch a URL without launching Chrome. |
-| `tab [new\|close\|<id>]` | Manage tabs. Flag: `--label <name>`. |
-| `frame <target\|@ref\|main>` | Switch iframe context. |
-| `cookies`, `storage` | Read and set cookies, `localStorage`, and `sessionStorage`. |
-| `console`, `errors` | Show console messages and page errors (`--clear` to reset). |
-| `screenshot [path]` / `pdf <path>` | Capture a screenshot (`--full` for the full page) or a PDF. |
-| `eval <js>` | Run JavaScript in the active page or frame. |
-| `back`, `forward`, `reload` | Navigate history. |
-| `close [--all]` | Close the active session, or all sessions. Aliases: `quit`, `exit`. |
-| `skills <list\|show\|install>` | Manage [bundled agent skills](/frowse/agent-skills). |
+In the tables, `<target>` is a Folate description, explicit selector or a ref from `snapshot --refs` unless stated otherwise. Quote selectors and descriptions that contain spaces.
+
+## Navigation and observations
+
+| Command | Behavior and options |
+| --- | --- |
+| `open <url>` | Navigate the active page; aliases `goto`, `navigate`. |
+| `back`, `forward`, `reload` | Navigate history or reload. |
+| `snapshot` | Summarize current DOM; alias `summary`. `--section <css>`, `--max-chars <n>` (default 2200). |
+| `snapshot --refs` | Return legacy refs; `--full` is also accepted for refs mode. |
+| `query <prompt> --top-k <n>` | Rank candidates without acting; alias `folate`, default top-k 3. |
+| `read [url]` | Read active page text, or fetch a URL directly if the session has no initialized browser context. |
+
+## Element interactions
+
+| Command | Behavior and options |
+| --- | --- |
+| `click <target>` | Click; `--button <left/right/middle>`, `--modifiers <keys>`, `--new-tab` for link href navigation. |
+| `dblclick <target>` | Double click; supports button and modifiers. |
+| `fill <target> <text>` | Replace input text. |
+| `type <target> <text>` | Type sequentially; `--clear`, `--delay <ms>`. |
+| `select <target> <value>` | Select native option by value or label. |
+| `press <key>` | Send a key to active page; alias `key`. |
+| `keyboard <type/inserttext/down/up> <value>` | Send text or press/release a key. |
+| `hover <target>`, `focus <target>` | Hover or focus. |
+| `check <target>`, `uncheck <target>` | Set checkbox state. |
+| `scroll <direction> [px]` | Scroll up, down, left or right; default 500 px; optionally `--selector <target>`. |
+| `scrollintoview <target>` | Scroll element into view. |
+| `drag <source> <destination>` | Drag between two target elements. |
+| `upload <target> <files...>` | Supply local files to file input. |
+| `highlight <target>` | Visually highlight element. |
+
+## Read and verify
+
+| Command | Returns |
+| --- | --- |
+| `get title`, `get url` | Page title or URL. |
+| `get text <target>` | Inner text of selected element. |
+| `get html <target>` | Inner HTML. |
+| `get value <target>` | Form element value. |
+| `get attr <target> <attribute>` | Attribute value, or null if absent (JSON). |
+| `get count <target>` | Number of locator matches. |
+| `get box <target>` | Bounding box. |
+| `get styles <target>` | Computed CSS properties. |
+| `is <visible/enabled/checked> <target>` | Boolean state. |
+| `wait <target> --state <state>` | Wait for visible (default), hidden, attached or detached. |
+| `wait <ms>` | Fixed sleep in milliseconds. |
+| `wait --text <text>` | Wait for visible matching text in active page. |
+| `wait --url <pattern>` | Wait for expected URL. |
+| `wait --load <state>` | Wait for Playwright load state. |
+| `wait --fn <js>` | Wait until JS expression/function is truthy. |
+
+## Find by locator
+
+```text
+frowse find <by> <value> <action> [action_value] [--exact] [--name <name>]
+frowse find nth <index> <selector> <action> [action_value]
+```
+
+Locator types: `role`, `text`, `label`, `placeholder`, `alt`, `title`, `testid`, `first`, `last`, and `nth` (zero-based index). Supported actions: `click`, `fill`, `check`, `hover`, and `text`. The `--name` option supplies an accessible name for role matching. See [browser actions](/frowse/browser-actions).
+
+## Tabs, frames and browser state
+
+| Command | Behavior |
+| --- | --- |
+| `tab` / `tab list` | List tabs and active tab. |
+| `tab new [url] --label <name>` | Open a new tab; label optional. |
+| `tab <id-or-label>` | Activate a tab. |
+| `tab close [id-or-label]` | Close specified or active tab. |
+| `frame <target>` / `frame main` | Switch to an iframe or return to main frame. |
+| `cookies [get]` | Read cookies from context. |
+| `cookies set <name> <value> [--http-only]` | Set cookie for current page URL. |
+| `cookies clear` | Clear context cookies. |
+| `storage <local/session> [key]` | Read storage for active origin. |
+| `storage <local/session> set <key> <value>` | Set key. |
+| `storage <local/session> clear` | Clear storage. |
+| `dialog status` | Inspect pending dialog. |
+| `dialog accept [text]`, `dialog dismiss` | Resolve pending dialog. |
+| `close [--all]` | Close selected session or all sessions; aliases `quit`, `exit`. |
+
+## Diagnostics and programmatic output
+
+| Command | Behavior |
+| --- | --- |
+| `console [--clear]` | Read or clear collected console messages. |
+| `errors [--clear]` | Read or clear collected page errors. |
+| `screenshot [path] [--full]` | Save screenshot and return absolute path. |
+| `pdf <path>` | Save PDF and return absolute path. |
+| `eval <js>` | Evaluate JavaScript in active page or frame. |
+| `skills list`, `skills show <name>` | Inspect [agent skills](/frowse/agent-skills). |
+| `skills install [names...] [--target <target>] [--global] [--dir <path>]` | Install all or selected bundled skills. |
+| `--help`, `--version` | Print CLI help or version. |
 
 ## Global flags
 
 | Flag | Description |
-| :--- | :--- |
-| `--json` | Structured output: `{ok, data: {resolvedBy, selector, score, ...}}`. |
-| `--session <name>` | Use an isolated session with its own cookies, tabs, and storage. |
-| `--headed` | Show the browser window. |
-| `--timeout <ms>` | Override the default timeout (15000 ms). |
-| `--cdp <port\|url>` | Attach to an existing Chrome over CDP, for example an already logged-in browser. |
-| `--viewport <w>x<h>` | Set the viewport size. |
-| `--model-dir <path>` | Load Folate weights from a local directory. |
-| `--executable-path <path>` | Launch a specific Chromium binary. |
-| `--user-agent <ua>` | Override the user agent. |
+| --- | --- |
+| `--json` | Use [structured output](/frowse/json-output). |
+| `--session <name>` | Select named session. |
+| `--headed` | Open visible browser window at session startup. |
+| `--timeout <ms>` | Set session default timeout; default 15000. |
+| `--cdp <port-or-url>` | Connect to existing Chromium over CDP. |
+| `--viewport <w>x<h>` | Set viewport; default 1280x800. |
+| `--model-dir <path>` | Use local Folate model directory. |
+| `--executable-path <path>` | Chromium executable. |
+| `--user-agent <ua>` | User agent for a newly created browser context. |
 
-## Writing good prompts
+Launch-related options apply when a session daemon starts. To change them, close that session and start a new one. See [sessions and tabs](/frowse/sessions) and [installation](/frowse/installation).
 
-Folate matches your prompt against each element's tag, type, placeholder, ARIA label, name, ID, text, and parent landmark.
+## Targeting and output guidance
 
-- **Mirror the snapshot**: if `snapshot` shows `input[email] "Email address"` under `[form:login]`, write `"Email address email input in form"`.
-- **Include kind, label, and region**: `"Sign in link in nav"`, `"Submit button in dialog"`.
-- **Skip filler** such as `"please find and click on the..."`.
-- **Disambiguate repeated labels** with the landmark: `"Go button in header site-search"`.
-- **Verify before acting** with `frowse query "<prompt>" --top-k 3`.
-
-<Warning>
-Avoid `get text body` and `get html body`. They pull in navbars, footers, and boilerplate and erase the token savings. Target a container instead, such as `frowse get text "main"`.
-</Warning>
+For natural-language targets, mirror the current snapshot using the label, element type, and region. Inspect ranked selectors with `query` if there is ambiguity. For deterministic operations, use explicit selectors when possible. Avoid repeatedly reading the full page body or HTML. Prefer [targeted extraction](/frowse/extraction) and verify the result after each meaningful action.

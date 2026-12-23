@@ -1,54 +1,87 @@
 ---
-title: "Frowse: Token-Lean Browser CLI for AI Agents"
+title: "Frowse: Token-lean browser CLI for AI agents"
 sidebarTitle: "Overview"
-description: "Frowse is a drop-in replacement for agent-browser that pairs compact DOM summaries with local Folate grounding to cut agent token costs by up to 90%."
+description: "Frowse is a browser automation CLI that combines compact DOM observations, local Folate grounding, and reusable sessions for token-efficient AI agents."
+keywords:
+  - "Frowse"
+  - "browser automation"
+  - "Folate"
+  - "agent-browser"
 ---
 
-Frowse is an open-source browser automation CLI built for AI coding agents. It is a drop-in replacement for `agent-browser`: instead of dumping a full accessibility tree on every `snapshot`, it returns a compact semantic summary of the page, then lets the agent target elements with plain-language prompts that [Folate](/folate/overview) resolves locally into exact selectors.
+Frowse is an open-source browser automation CLI for AI coding agents and scripted browser workflows. Unlike tools that return a full accessibility tree on every snapshot, Frowse summarizes the visible interactive elements by region and uses [Folate](/folate/overview) to resolve descriptive prompts into selectors locally.
+
+## Start here
 
 <CardGroup cols={2}>
   <Card title="Installation" icon="download" href="/frowse/installation">
     Install with npm, npx, pip, or from source.
   </Card>
+
+  <Card title="Quickstart" icon="rocket" href="/frowse/quickstart">
+    Try your first browser session and a self-contained form.
+  </Card>
+
+  <Card title="Element targeting" icon="mouse-pointer" href="/frowse/element-targeting">
+    Choose Folate prompts, CSS, XPath, or element refs.
+  </Card>
+
   <Card title="Commands" icon="terminal-2" href="/frowse/commands">
-    Every CLI command, alias, and global flag.
+    Explore the complete CLI command and option reference.
   </Card>
+
   <Card title="Agent skills" icon="sparkles" href="/frowse/agent-skills">
-    Bundled skills for Claude Code, Codex, Cursor, and more.
+    Install skills for Codex, Claude Code, Cursor, and more.
   </Card>
+
   <Card title="Benchmarks" icon="chart-bar" href="/frowse/benchmarks">
-    Token usage compared with agent-browser.
+    Understand measured context-token savings and trade-offs.
   </Card>
 </CardGroup>
 
-## How it works
+## How Frowse works
 
-1. `frowse open <url>` launches headless Chromium inside a persistent session daemon.
-2. `frowse snapshot` returns a deduplicated, region-by-region summary of the page (about 100 to 300 tokens).
-3. The agent acts with a natural-language prompt such as `frowse click "Run Search button"`. Folate ranks the live DOM on CPU in 10 to 25 ms and resolves the selector.
-4. `frowse close` ends the session.
+1. **Open.** `frowse open <url>` starts or reuses the selected Chromium session.
+2. **Observe.** `frowse snapshot` returns a [compact summary](/frowse/snapshots) of headings and interactive controls grouped by page region.
+3. **Resolve.** A description such as `"Run search button in form"` is ranked by Folate against the live DOM. Explicit selectors and refs bypass the neural ranking.
+4. **Act and verify.** Perform a browser action and read back just the state needed to confirm progress. Repeat as the page changes.
+5. **Close.** End your named session when the workflow is complete.
 
-## Frowse compared with agent-browser
+```bash
+frowse open https://example.com
+frowse snapshot
+frowse get text h1
+frowse close
+```
 
-| Capability | `agent-browser` (full refs) | Frowse (`snapshot` + Folate) |
-| :--- | :--- | :--- |
-| Snapshot output | Full accessibility tree or `@e1..@eN` list | Deduplicated region summary (~100 to 300 tokens) |
-| Repeated grid or list items | Every item emitted individually | Collapsed (`"Add to cart" (x100)`, `+92 more`) |
-| Element targeting | `@eN` refs or manual CSS/XPath | Natural-language prompts, CSS, XPath, or `@eN` |
-| Selector grounding cost | Agent context tokens | $0 (local CPU INT8 ONNX via `folate`) |
-| CLI compatibility | `agent-browser` | Drop-in `frowse` and `agent-browser` binaries |
+The persistent browser session keeps the context available across separate terminal calls. A Folate model is initialized when grounding is needed and reused within the session. This avoids sending a full page representation to the language model for each action.
 
-## Key capabilities
+## Choose your workflow
 
-- **Lightweight DOM summary**: groups visible interactive elements by landmark (`dialog`, `header`, `nav`, `form`, `main`, `aside`, `footer`), keeps input types, labels, placeholders, and select options, and collapses repeated actions.
-- **Natural-language grounding**: pass descriptions directly to `click`, `fill`, `type`, `select`, `hover`, `check`, `get`, or `wait`, or inspect ranked matches with `frowse query`.
-- **Persistent session daemon**: keeps Chromium and the quantized `folate-int8` model warm in memory across CLI calls through per-session Unix sockets (`--session <name>`).
-- **agent-browser compatibility**: ships both `frowse` and `agent-browser` binaries and supports `--json`, `--headed`, `--cdp`, `--refs`, tabs, iframes, cookies, storage, dialogs, and screenshots.
+| Goal | Start with |
+| --- | --- |
+| Build an agent that navigates forms and pages | [Browser actions](/frowse/browser-actions) |
+| Read specific records or attributes | [Data extraction](/frowse/extraction) |
+| Run independent tasks or multiple tabs | [Sessions and tabs](/frowse/sessions) |
+| Use your own authenticated test session | [Authentication](/frowse/authentication) |
+| Consume Frowse from another program | [JSON output](/frowse/json-output) |
+| Diagnose a failed action | [Troubleshooting](/frowse/troubleshooting) |
+
+## Frowse and agent-browser
+
+| Capability | agent-browser (full refs) | Frowse (default summary + Folate) |
+| --- | --- | --- |
+| Observation | Full accessibility/element listing in the benchmark configuration | Deduplicated region summary |
+| Repeated actions | Individual entries | Collapsed labels and counts |
+| Targeting | Refs and explicit selectors | Prompts, explicit selectors and refs |
+| Runtime | Browser CLI | Browser CLI with local Folate grounding |
+
+Frowse ships both command names for compatibility. Use `snapshot --refs` in workflows that depend on `@eN` references. Although the shared command surface supports many existing workflows, validate your scripts against the [Frowse command reference](/frowse/commands) before migrating.
+
+Frowse 0.1.0 used 19,011 browser CLI output tokens across three benchmark workflows versus 74,520 for agent-browser 0.43.0, a 74.5% aggregate reduction. These measurements are specific to the tested workloads, model, versions and accounting method. See [benchmarks](/frowse/benchmarks) for context.
 
 ## Related projects
 
-- [Folate](/folate/overview) is the neural DOM ranker Frowse uses for grounding.
-- [Figranium Browsers](/overview) uses the same Folate model for [natural-language selectors](/selectors).
-- Figranium Browsers v0.24.0 and later expose Frowse sessions over the [REST API](/rest-api#frowse-sessions) and [MCP](/mcp-integration#frowse-browser-sessions).
-
-Frowse is released under the Apache 2.0 license. Source: [github.com/figranium/frowse](https://github.com/figranium/frowse).
+- [Folate](/folate/overview) is the local neural DOM ranker that Frowse uses to ground descriptions.
+- [Figranium Browsers](/overview) offers task building and orchestration on top of browser automation. Browsers v0.24.0 and later expose Frowse sessions over its [REST API](/rest-api#frowse-sessions) and [MCP](/mcp-integration#frowse-browser-sessions).
+- Frowse is distributed under the Apache 2.0 license. See the [source repository](https://github.com/figranium/frowse) for releases and issues.

@@ -1,41 +1,69 @@
 ---
-title: "Frowse Agent Skills"
+title: "Install Frowse agent skills"
 sidebarTitle: "Agent skills"
-description: "Install the four SKILL.md guides bundled with Frowse into Claude Code, Codex, Cursor, or a generic agents directory."
+description: "Install and inspect the four bundled Frowse skills, choose project or home-directory scope, select individual guides, and configure your coding agent."
+keywords:
+  - "agent skills"
+  - "Codex"
+  - "Claude Code"
+  - "Cursor"
+  - "SKILL.md"
 ---
 
-Frowse bundles four `SKILL.md` guides that teach AI agents how to use it efficiently.
+Frowse provides four compact `SKILL.md` guides for AI agents. They describe how to observe pages, write Folate prompts, read data with minimal output, manage authenticated workflows and diagnose errors.
 
-| Skill | Covers |
-| :--- | :--- |
-| `frowse` | Core loop and how to write Folate prompts. |
-| `frowse-extract` | Targeted text and attribute extraction, and handing verified selectors to a script for bulk scraping. |
-| `frowse-auth` | Isolated sessions, cookies and storage, CDP attachment, and login flows. |
-| `frowse-debug` | Deterministic waits, iframes, console logs, page errors, and screenshots. |
+| Skill | Purpose |
+| --- | --- |
+| `frowse` | Core browser loop, summary interpretation and targeting. |
+| `frowse-extract` | Targeted reads and verified selectors for regular scripts. |
+| `frowse-auth` | Named sessions, authorized authentication, tabs and state. |
+| `frowse-debug` | Waits, frames, screenshots, console logs and page errors. |
 
-## Manage skills
+## Install for your agent
+
+Run from the project root to install guides in the repository-specific skill directory.
 
 ```bash
-frowse skills list                       # List bundled skills
-frowse skills show frowse                # Print a skill
-frowse skills install --target claude    # Install into .claude/skills/
+frowse skills list
+frowse skills show frowse
+frowse skills install --target codex
 ```
 
-`--target` accepts:
-
-| Target | Install directory |
-| :--- | :--- |
+| Target | Directory relative to project root |
+| --- | --- |
 | `agents` (default) | `.agents/skills` |
 | `claude` | `.claude/skills` |
 | `codex` | `.codex/skills` |
 | `cursor` | `.cursor/skills` |
 
-Add `--global` to install into your home directory instead of the current project.
+Use `--global` for the same directory layout under your home directory. Use `--dir <path>` to choose an explicit destination instead. For example:
 
-## Bulk extraction pattern
+```bash
+# Only the core and debugging guides:
+frowse skills install --target agents frowse frowse-debug
+# All guides, installed under the home directory:
+frowse skills install --target codex --global
+```
 
-For lists and paginated catalogs, avoid running dozens of `snapshot` turns:
+Each skill is copied to its own directory with a `SKILL.md` file. Installation copies over an existing file of the same name, so back up any local edits you want to preserve. If the bundled skills directory cannot be found in your installation, use the verified [source installation](/frowse/installation), where the `skills/` directory is included.
 
-1. Run `frowse open <url>` and `frowse snapshot` once.
-2. Find exact CSS selectors with `frowse query "<prompt>" --json`.
-3. Write a small Playwright or fetch script that loops over every item or page with those selectors, at zero LLM token cost.
+## Give your agent a browser workflow
+
+Ask the agent to use the installed Frowse skills for authorized browser tasks. An effective workflow is:
+
+1. Open a named browser session and inspect a compact snapshot.
+2. Use the relevant region, label and kind to form a Folate target.
+3. Query ranked matches or use known explicit selectors before an ambiguous action.
+4. Wait for observable state changes and extract only the required data.
+5. Confirm the result and close the session.
+
+For repetitive collection, discover and validate selectors with Frowse, then hand them to a conventional script that returns structured results. For diagnosis, scope the snapshot or inspect errors rather than dumping the complete DOM. See [data extraction](/frowse/extraction) and [troubleshooting](/frowse/troubleshooting).
+
+## Inspect machine-readable skill metadata
+
+```bash
+frowse --json skills list
+frowse --json skills show frowse-debug
+```
+
+The list response contains `data.skills` with each name, description and path. The show response contains the selected `name` and full `content`. Installing the files makes them available to the target tool's skill discovery mechanism; whether and when that tool loads the guides depends on its own configuration.

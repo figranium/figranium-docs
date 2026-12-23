@@ -1,0 +1,76 @@
+---
+title: "Machine-readable CLI output"
+sidebarTitle: "JSON output"
+description: "Use Frowse's JSON response envelope, parse result fields and command errors, inspect selector resolution metadata, and safely integrate it into scripts."
+keywords: ["JSON","CLI","automation","errors"]
+---
+
+Use Frowse's global `--json` flag when another program or an agent needs to consume command output reliably. The plain CLI format is intentionally compact; structured responses preserve additional fields for inspection.
+
+## Response envelope
+
+```bash
+frowse --session example --json open https://example.com
+frowse --session example --json get text h1
+```
+
+A successful text read has this structure (with page-dependent values):
+
+```json
+{
+  "ok": true,
+  "data": {
+    "text": "Example Domain",
+    "resolvedBy": "selector",
+    "selector": "h1"
+  }
+}
+```
+
+On command failure inside the CLI's error handler, the response is a JSON object with `ok: false` and an `error` string. The CLI exits with code 1. Launcher or flag-parsing failures may occur before that handler, so check process exit status as well as the response envelope.
+
+## Command-specific data
+
+| Command | Fields under data |
+| --- | --- |
+| `open` | `url`, `title` |
+| `snapshot` | `title`, `url`, `viewport`, `counts`, `headings`, `regions`, `summary` |
+| `snapshot --refs` | `title`, `url`, `refs`, `summary` |
+| `query` | `query`, `matches` |
+| `get count` | `count` plus resolution metadata |
+| `is visible` | `visible` plus resolution metadata |
+| `eval` | `result` |
+| `tab list` | `tabs` |
+| `screenshot`, `pdf` | `path` |
+
+Resolution metadata includes `resolvedBy` (`selector`, `ref` or `folate`) and `selector`; Folate resolutions may include `score` and `element`. A pending dialog can add a warning.
+
+## Integrate from Python
+
+This is a subprocess integration with the CLI, not a separate Python browser SDK.
+
+```python
+import json
+import subprocess
+
+session = "example"
+def run(*args):
+    p = subprocess.run(
+        ["frowse", "--session", session, "--json", *args],
+        capture_output=True, text=True,
+    )
+    if p.returncode != 0:
+        raise RuntimeError(p.stdout.strip() or p.stderr.strip())
+    result = json.loads(p.stdout)
+    if not result["ok"]:
+        raise RuntimeError(result.get("error", "Frowse failed"))
+    return result["data"]
+
+try:
+    run("open", "https://example.com")
+    print(run("get", "text", "h1")["text"])
+finally:
+    run("close")
+```
+
+Pass arguments as an array instead of concatenating untrusted input into a shell command. Handle errors, validate returned fields and verify business outcomes. Initialize Frowse and its browser dependencies before running automation in production.

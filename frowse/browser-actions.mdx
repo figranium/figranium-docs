@@ -1,0 +1,65 @@
+---
+title: "Interact with pages and forms"
+sidebarTitle: "Browser actions"
+description: "Navigate, fill inputs, type text, select options, use keyboard commands, and verify browser state with deterministic Frowse actions and locators."
+keywords: ["form","click","fill","keyboard","locators"]
+---
+
+Frowse provides browser actions that you can combine into a multi-step workflow. Start with a page snapshot or known selectors, run one action, then observe the result before deciding what to do next.
+
+## Navigation and form interactions
+
+```bash
+frowse open https://example.com
+frowse get url
+frowse get title
+frowse reload
+```
+
+Use the [practice page](/frowse/quickstart) for the following commands against its named session:
+
+```bash
+frowse --session tutorial fill '#package' 'folate'
+frowse --session tutorial get value '#package'
+frowse --session tutorial click button
+frowse --session tutorial get text '#result'
+```
+
+When you need keyboard-style input instead of replacing the value in one operation, use `type`:
+
+```bash
+frowse --session tutorial type '#package' 'folate' --clear
+frowse --session tutorial press Enter
+```
+
+`fill` replaces a field's contents. `type` types sequentially; `--clear` empties it first and `--delay <ms>` sets the interval between characters. `press` sends a keyboard key to the active page.
+
+## Work with other controls
+
+Use these patterns on a page you control with the corresponding elements. Replace the illustrative selectors and values with ones verified on that page.
+
+| Command | Purpose |
+| --- | --- |
+| `frowse select '#country' Canada` | Select a native option by value or label. |
+| `frowse check '#consent'` | Check a checkbox after confirming intent. |
+| `frowse uncheck '#consent'` | Uncheck it. |
+| `frowse hover '#menu'` | Reveal hover-triggered content. |
+| `frowse focus '#search'` | Focus an element. |
+| `frowse scroll down 500` | Scroll the page by pixels. |
+| `frowse scrollintoview '#result'` | Bring the target into view. |
+| `frowse drag '#source' '#destination'` | Drag one element onto another. |
+| `frowse upload '#file' ./document.pdf` | Select a local file in a file input. |
+
+## Locate by role or label
+
+The `find` command uses Playwright-style locators rather than Folate:
+
+```bash
+frowse --session tutorial find label "Package name" fill "folate" --exact
+frowse --session tutorial find role button click --name "Run search"
+frowse --session tutorial get text '#result'
+```
+
+Supported locator types and action syntax are listed in the [command reference](/frowse/commands).
+
+An action reporting success means browser execution succeeded, not necessarily that your task's business outcome succeeded. Check the visible confirmation, URL or updated field value.

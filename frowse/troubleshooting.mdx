@@ -1,0 +1,63 @@
+---
+title: "Troubleshoot Frowse browser workflows"
+sidebarTitle: "Troubleshooting"
+description: "Diagnose browser startup failures, stale element refs, ambiguous Folate results, dynamic loading, frame context, and browser errors with focused checks."
+keywords: ["troubleshooting","debugging","wait","errors"]
+---
+
+When a Frowse command fails, identify whether the problem is installation, browser startup, navigation, targeting or a page-specific error before retrying. The following checks help isolate the failure without requesting unnecessarily large snapshots.
+
+## Frowse or Chromium does not start
+
+```bash
+frowse --version
+python3 --version
+frowse --session diagnostic open https://example.com
+```
+
+For the npm installation, verify Node.js 18+ and Python 3.10+ are available. Frowse tries to locate Chrome/Chromium and installs Playwright Chromium when no browser is found and the Playwright executable is missing. If installation fails, run the matching Python interpreter's Playwright installer:
+
+```bash
+# npm bootstrap environment:
+~/.frowse/venv/bin/python -m playwright install chromium
+# pip or source installation, in its activated environment:
+python -m playwright install chromium
+```
+
+Or start a fresh named session with `--executable-path <path>` pointing to your Chromium binary. Check permissions and dependency errors before disabling any security settings.
+
+## An element is missing or the action times out
+
+| Symptom | Check |
+| --- | --- |
+| Unknown `@eN` ref | Run `snapshot --refs` again on the correct tab and frame. |
+| No Folate match | Narrow the prompt, include region and label, or use explicit CSS. |
+| Several matches | Inspect `query --top-k 3` and verify `get count`. |
+| Invisible or disabled | Run `is visible` and `is enabled`; wait for expected UI state. |
+| Element in iframe | Switch into the frame and refresh the snapshot. |
+| Wrong URL or tab | Run `get url` and `tab list`. |
+
+## Wait for a real condition
+
+Use the following patterns with selectors and text from your actual application:
+
+```bash
+frowse wait '#result' --state visible
+frowse wait '#spinner' --state hidden
+frowse wait --text 'Ready'
+frowse wait --url '**/dashboard'
+frowse wait --load domcontentloaded
+```
+
+Prefer a meaningful condition to fixed sleeps. The default session timeout is 15,000 ms. To start a new session with another timeout, use `frowse --session diagnostic --timeout 30000 open <url>` after closing any existing session of that name.
+
+## Inspect browser state
+
+```bash
+frowse --session diagnostic console
+frowse --session diagnostic errors
+frowse --session diagnostic screenshot diagnostic.png --full
+frowse --session diagnostic close
+```
+
+Screenshots are files, and console/error output may contain sensitive URLs or account information. Review and redact them before sharing. If a reproducible issue persists, include your Frowse version, install method, platform, exact non-sensitive command and error in a [GitHub issue](https://github.com/figranium/frowse/issues).

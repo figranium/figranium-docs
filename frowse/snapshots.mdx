@@ -1,0 +1,60 @@
+---
+title: "Understand compact DOM snapshots"
+sidebarTitle: "Snapshots"
+description: "Read Frowse's region-based summaries, interpret element counts and collapsed labels, scope a snapshot, and request legacy element refs when needed."
+keywords: ["snapshot","DOM","accessibility","refs"]
+---
+
+Frowse uses compact DOM summaries to give you enough information to choose the next browser action without returning every element on the page. Treat a snapshot as an observation of the current page, not a complete DOM or accessibility tree.
+
+## Read a snapshot
+
+```bash
+frowse open https://example.com
+frowse snapshot
+```
+
+On a page with a search form, a summary may contain lines like this (illustrative output):
+
+```text
+Page: Package finder | https://example.com/search
+Interactive: 4 (2 links, 1 buttons, 1 inputs)
+Outline: h1:Package finder
+[nav] links (2): "Home", "Docs"
+[form:search] inputs: input[search] "Package name" | buttons (1): "Run search"
+```
+
+| Part | Meaning |
+| --- | --- |
+| Page | Document title and URL. |
+| Interactive | Counts of visible interactive elements by kind. |
+| Outline | A short list of visible headings. |
+| Region | Nearby landmark, such as header, nav, form, main, aside, footer or dialog. |
+| Label | Visible text, accessible label or other useful element identifier. |
+| `(xN)` | Repeated identical representations collapsed into one entry. |
+| `+N more` | More entries exist than the summary lists. |
+| `[disabled]` | An element is marked disabled. |
+
+A select may show the first few option labels; toggles include their checked state. Summaries can include non-password input values, so handle the output as potentially sensitive.
+
+## Scope your observation
+
+```bash
+frowse snapshot --section main
+frowse snapshot --section '#search' --max-chars 1200
+frowse --json snapshot
+```
+
+The section is a CSS selector, not a Folate prompt. Choose a selector that exists in the current frame. The default summary text budget is 2,200 characters, not 2,200 tokens. If text is truncated, scope to the relevant region rather than repeatedly expanding the entire page. JSON output also contains separate headings and region summaries; the character limit applies to the formatted summary string.
+
+## Use refs when necessary
+
+```bash
+frowse snapshot --refs
+# Substitute a ref that actually appears in the output.
+frowse click @e1
+```
+
+Refs refer to elements from the current tab's last refs snapshot. Refresh refs after navigation or significant DOM changes. Ref mode is useful for compatibility or repeated controls, but returns a larger element list than the default summary.
+
+For picking a precise target, see [element targeting](/frowse/element-targeting).

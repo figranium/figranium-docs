@@ -18,7 +18,21 @@
             "icon": "rocket",
             "pages": [
               "frowse/overview",
-              "frowse/installation"
+              "frowse/installation",
+              "frowse/quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "icon": "book-open",
+            "pages": [
+              "frowse/snapshots",
+              "frowse/element-targeting",
+              "frowse/browser-actions",
+              "frowse/extraction",
+              "frowse/sessions",
+              "frowse/authentication",
+              "frowse/troubleshooting"
             ]
           },
           {
@@ -26,6 +40,7 @@
             "icon": "book",
             "pages": [
               "frowse/commands",
+              "frowse/json-output",
               "frowse/agent-skills",
               "frowse/benchmarks"
             ]

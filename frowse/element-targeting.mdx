@@ -1,0 +1,45 @@
+---
+title: "Target browser elements with Folate"
+sidebarTitle: "Element targeting"
+description: "Choose natural-language Folate prompts, CSS, XPath, or legacy refs, inspect ranked candidates, and verify selectors before interacting with a page."
+keywords: ["Folate","grounding","CSS","XPath","query"]
+---
+
+Frowse can resolve natural-language descriptions against the live page with [Folate](/folate/overview). For deterministic automation, you can also pass a known selector or an element reference. Choose the targeting method according to how much certainty and context you have.
+
+## Choose a targeting method
+
+| Method | Example target | Use it when |
+| --- | --- | --- |
+| Folate prompt | `"Package name search input in form"` | You know what the element does from a summary. |
+| Forced Folate prompt | `"folate: Search button in header"` | You want to explicitly request model grounding. |
+| CSS | `'#package'` or `'css=main a'` | The DOM has a stable selector. |
+| XPath | `'//button[@type="submit"]'` | An existing workflow needs XPath. |
+| Ref | `@e1` | You just inspected `snapshot --refs`. |
+
+Frowse recognizes common explicit selectors, including IDs, classes, attribute selectors and selector-engine prefixes. For ambiguous CSS, prefix it with `css=`. Natural-language prompts use Folate; explicit selectors and refs bypass its ranking.
+
+## Write a prompt
+
+Use the label, element type, and region from the current summary rather than a broad instruction. For a summary that shows a search input in a form, prefer `"Package name search input in form"` to `"find where I can type something"`. If the same label appears twice, include its landmark or surrounding context.
+
+```bash
+frowse query "Run search button in form" --top-k 3
+frowse --json query "Run search button in form"
+```
+
+The query command ranks candidates without performing the click. Results contain selectors, scores and element descriptions. The default top-k is three. Scores help compare retrieved candidates; do not treat them as guaranteed calibrated probabilities of correctness.
+
+## Verify a candidate before acting
+
+When using the practice page from the [quickstart](/frowse/quickstart), the following are examples of deterministic checks for the known field:
+
+```bash
+frowse --session tutorial get count '#package'
+frowse --session tutorial is visible '#package'
+frowse --session tutorial is enabled '#package'
+```
+
+Keep the tutorial session open to run these checks. For an unknown page, substitute a selector returned by your query. If there are multiple matches, refine the selector or use a specific ref. An action may otherwise select the first match; Folate-retrieved actions prefer visible matches where applicable.
+
+After an action, verify the resulting page, field value or expected status. For costly or irreversible operations, stop before submitting unless the intended action and target have been confirmed.

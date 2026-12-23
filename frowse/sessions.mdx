@@ -1,0 +1,58 @@
+---
+title: "Manage browser sessions and tabs"
+sidebarTitle: "Sessions and tabs"
+description: "Reuse a named Chromium session across CLI calls, separate workflows, manage labeled tabs and frames, and understand which settings persist."
+keywords: ["session","tabs","frames","Chromium","CDP"]
+---
+
+Each Frowse session keeps a browser context available across CLI invocations. Use named sessions to run separate workflows, and keep commands for a workflow attached to the same name.
+
+## Create and close a session
+
+```bash
+frowse --session research open https://example.com
+frowse --session research snapshot
+frowse --session research get title
+frowse --session research close
+```
+
+If you omit `--session`, Frowse uses `FROWSE_SESSION`, then `AGENT_BROWSER_SESSION`, then `default`. Named sessions normally have separate browser contexts, cookies and tabs. Use names made of letters, digits, hyphens or underscores to avoid collisions.
+
+Settings including headed mode, viewport, timeout, model directory and CDP endpoint are applied when the session daemon starts. They do not reconfigure an already-running daemon. To change these settings, close the relevant session and start it again.
+
+```bash
+frowse --session preview --headed --viewport 1280x800 open https://example.com
+frowse --session preview close
+```
+
+## Manage tabs
+
+```bash
+frowse --session research open https://example.com
+frowse --session research tab new --label second https://example.org
+frowse --session research tab list
+frowse --session research tab second
+frowse --session research get url
+frowse --session research tab close second
+frowse --session research close
+```
+
+Tab IDs are returned by Frowse. A unique label is easier to reuse in your scripts. The current tab is marked with an asterisk in plain tab-list output.
+
+## Switch frame context
+
+On a page containing an iframe, inspect it and switch using a verified selector:
+
+```bash
+frowse frame '#embedded-form'
+frowse snapshot
+frowse frame main
+```
+
+The frame selector is illustrative. Most element commands and `eval` target the active frame; page-wide commands such as URL, title, navigation, screenshots and some waits operate on the active page. Return to `main` before acting outside the iframe.
+
+## End a workflow
+
+`frowse close` closes only the selected session; `frowse close --all` attempts to close all Frowse sessions for the configured state directory. Avoid the latter when other workflows are active. Session persistence is not an on-disk browser profile guarantee: do not assume login state survives closing an owned context.
+
+Continue with [authentication and state](/frowse/authentication) for cookies, storage and authorized browser attachment.

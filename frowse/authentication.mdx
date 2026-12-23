@@ -1,0 +1,51 @@
+---
+title: "Handle authentication and browser state"
+sidebarTitle: "Authentication"
+description: "Use a dedicated browser session for authorized sign-in, understand cookies and origin-specific storage, and attach to your own existing Chromium context."
+keywords: ["authentication","cookies","storage","CDP"]
+---
+
+Keep authenticated work in a dedicated Frowse session. You can sign in to a site you are authorized to access in headed mode, or attach to your own existing browser through Chrome DevTools Protocol (CDP).
+
+## Sign in manually
+
+Start a named headed session and navigate to your application's sign-in page. Replace the URL with your own application:
+
+```bash
+frowse --session work --headed open https://example.com
+frowse --session work get url
+```
+
+Complete sign-in yourself when credentials or multi-factor authentication are needed. Continue using the same session name for the authenticated workflow. Verify the current account and destination before submitting sensitive changes.
+
+## Attach to your existing browser
+
+If your own Chrome or Chromium is already configured with a reachable CDP endpoint, start a fresh Frowse session:
+
+```bash
+frowse --session attached --cdp 9222 snapshot
+frowse --session attached tab list
+```
+
+A numeric port is interpreted as a local endpoint at `http://127.0.0.1:<port>`; a URL also works. Keep CDP accessible only to authorized local clients. Attachment uses an existing browser context when available, so separate Frowse names attached to the same browser are not necessarily isolated.
+
+## Manage cookies and web storage
+
+These commands operate on the current context or page origin. Use a test app and non-sensitive example data.
+
+| Command | Effect |
+| --- | --- |
+| `frowse cookies` | List browser-context cookies. |
+| `frowse cookies set demo yes --http-only` | Add a cookie for the active page URL. |
+| `frowse cookies clear` | Clear all cookies in the context. |
+| `frowse storage local` | List origin-local storage entries. |
+| `frowse storage local theme` | Read one local storage key. |
+| `frowse storage local set theme dark` | Set a local storage value. |
+| `frowse storage session` | List session storage entries. |
+| `frowse storage session clear` | Clear current origin's session storage. |
+
+Replace the default session with the named one when needed. These commands are for authorized testing and managing your own state, not transferring another person's credentials. Cookie and storage output may include secrets. Do not store it in agent logs or share it publicly. Clearing cookies or storage can sign you out or remove app state.
+
+## Handle dialogs
+
+By default, Frowse accepts alert and before-unload dialogs automatically. Use `frowse dialog status` to inspect a pending confirmation or prompt. Use `frowse dialog accept [text]` or `frowse dialog dismiss` only after confirming the action is intended.
