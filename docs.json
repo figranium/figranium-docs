@@ -10,6 +10,29 @@
   "navigation": {
     "products": [
       {
+        "product": "Frowse",
+        "description": "Token-lean browser CLI for AI agents",
+        "groups": [
+          {
+            "group": "Get Started",
+            "icon": "rocket",
+            "pages": [
+              "frowse/overview",
+              "frowse/installation"
+            ]
+          },
+          {
+            "group": "Reference",
+            "icon": "book",
+            "pages": [
+              "frowse/commands",
+              "frowse/agent-skills",
+              "frowse/benchmarks"
+            ]
+          }
+        ]
+      },
+      {
         "product": "Figranium Browsers",
         "description": "Visual, self-hosted browser automation",
         "tabs": [
@@ -303,29 +326,6 @@
                   "changelog/overview"
                 ]
               }
-            ]
-          }
-        ]
-      },
-      {
-        "product": "Frowse",
-        "description": "Token-lean browser CLI for AI agents",
-        "groups": [
-          {
-            "group": "Get Started",
-            "icon": "rocket",
-            "pages": [
-              "frowse/overview",
-              "frowse/installation"
-            ]
-          },
-          {
-            "group": "Reference",
-            "icon": "book",
-            "pages": [
-              "frowse/commands",
-              "frowse/agent-skills",
-              "frowse/benchmarks"
             ]
           }
         ]
