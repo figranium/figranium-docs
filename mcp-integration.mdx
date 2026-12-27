@@ -4,12 +4,12 @@ sidebarTitle: "MCP"
 description: "Connect Claude.ai, Claude Desktop, Cursor, and other MCP clients to Figranium Browsers through the hosted OAuth MCP endpoint or local MCP server."
 ---
 
-The **Figranium Browsers MCP Server** is a Model Context Protocol (MCP) server for Figranium Browsers built using the official `@modelcontextprotocol/sdk`. This integration allows LLM clients such as **Claude Desktop**, **Cursor**, and **Manus AI** to seamlessly discover, execute, inspect, schedule, and programmatically construct Browsers browser automation tasks via standard STDIO transport.
+The **Figranium Browsers MCP Server** is a Model Context Protocol (MCP) server for Figranium Browsers built using the official `@modelcontextprotocol/sdk`. This integration allows LLM clients such as **Claude Desktop**, **Cursor**, and **Manus AI** to seamlessly discover, execute, inspect, and programmatically construct Browsers browser automation tasks via standard STDIO transport.
 
-With this server, your AI assistant or agent can autonomously navigate the web, scrape structured data, handle multi-step workflows, and manage automated schedules directly using Browsers.
+With this server, your AI assistant or agent can autonomously navigate the web, scrape structured data, and handle multi-step workflows using Browsers.
 
 <Info>
-  The Model Context Protocol (MCP) is an open standard that lets AI applications securely connect to external data sources and tools. The Browsers MCP server exposes tasks, executions, and schedules as discoverable resources and callable tools.
+  The Model Context Protocol (MCP) is an open standard that lets AI applications securely connect to external data sources and tools. The Browsers MCP server exposes Tasks and executions as discoverable resources and callable tools.
 </Info>
 
 ---
@@ -250,20 +250,9 @@ The MCP server exposes rich tools mapped to Browsers' REST API.
 - **`execution_list`**
   - Retrieves a summary of previous task execution logs, run durations, and final statuses.
 
-### Schedule Operations
+### Scheduling
 
-- **`schedule_list`**
-  - Lists all task IDs with active, configured schedules.
-- **`schedule_get_all_status`**
-  - Returns the overall status of the scheduler engine.
-- **`schedule_get_status`**
-  - Fetches the active schedule rules and next calculated run time for a given `taskId`.
-- **`schedule_set`**
-  - Registers or updates a task schedule using either a structured Frequency format or standard Cron expressions.
-- **`schedule_delete`**
-  - Disables and removes scheduling rules from a task.
-- **`schedule_describe`**
-  - Validates and previews schedule execution intervals and next run times without committing changes.
+Dedicated schedule administration requires an authenticated Browsers dashboard session and is not available through API-key MCP connections in Browsers 1.0. Configure schedules in the [Browsers dashboard](/task-scheduling), or trigger saved Tasks on a schedule in your own client.
 
 ### Frowse browser sessions
 

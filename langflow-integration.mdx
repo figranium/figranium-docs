@@ -37,3 +37,23 @@ See [Variables & Templating](/variables) for details.
 ## Authentication
 
 The component uses your Figranium Browsers API key to authenticate with your instance. Keep the key secret and rotate it if necessary. See [API Key](/api-key) for key management instructions.
+
+
+## Fallback: call the Browsers 1.0 API directly
+
+If the native integration has not yet received its 1.0-compatible update, use the platform's HTTP request component instead. Use your actual, reachable Browsers instance URL (not localhost when the platform runs remotely).
+
+| Setting | Value |
+| :-- | :-- |
+| Method | `POST` |
+| URL | `https://your-instance.example/api/tasks/TASK_ID/api` |
+| API-key header | `x-api-key: YOUR_API_KEY` |
+| Content type | `application/json` |
+
+Send a JSON body such as:
+
+```json
+{ "variables": { "query": "example" } }
+```
+
+Obtain the Task ID in Browsers or with `GET /api/tasks/list`. Keep the key in the platform's secret or connection configuration. Scope it to **Run tasks** and the Tasks this integration needs. The old `/tasks/:id/api` URL now returns HTTP 410; the generic `key` header and request-body credentials are not supported.

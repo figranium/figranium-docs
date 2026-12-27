@@ -164,9 +164,9 @@ val client = Figranium(
   </Accordion>
 
   <Accordion title="`run`">
-    Execute a task and return its result. This is the public execution endpoint, reachable at `/tasks/{id}/api`.
+    Execute a task and return its result. This is the public execution endpoint, reachable at `/api/tasks/{id}/api`.
 
-    - **HTTP endpoint:** `POST /tasks/{id}/api`
+    - **HTTP endpoint:** `POST /api/tasks/{id}/api`
     - **Signature:** `suspend inline fun <reified T> run(id: String, input: ExecuteTaskOptions = ExecuteTaskOptions(), options: RequestOptions = RequestOptions()): ExecutionResult<T>`
 
     ```kotlin run_task.kt

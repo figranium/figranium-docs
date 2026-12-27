@@ -163,9 +163,9 @@ let client = Figranium(apiKey: "YOUR_API_KEY")
   </Accordion>
 
   <Accordion title="`run`">
-    Execute a task and return its result. This is the public execution endpoint, reachable at `/tasks/{id}/api`.
+    Execute a task and return its result. This is the public execution endpoint, reachable at `/api/tasks/{id}/api`.
 
-    - **HTTP endpoint:** `POST /tasks/{id}/api`
+    - **HTTP endpoint:** `POST /api/tasks/{id}/api`
     - **Signature:** `func run<Value: Codable & Sendable>(_ id: String, input: ExecuteTaskOptions = .init(), options: RequestOptions = .init()) async throws -> ExecutionResult<Value>`
 
     ```swift run_task.swift

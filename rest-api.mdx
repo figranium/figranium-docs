@@ -11,10 +11,14 @@ Figranium Browsers exposes a local REST API for task management, execution, and 
 <Note>
   If enabled, authentication must be provided via one of the following methods:
 
-  - **Header**: `x-api-key: your_key` or `key: your_key`
+  - **Header**: `x-api-key: your_key`
   - **Authorization Header**: `Authorization: Bearer your_key`
-  - **Request Body**: `{"apiKey": "your_key"}` or `{"key": "your_key"}`
+
 </Note>
+
+<Warning>
+  In Browsers 1.0, the generic `key` header and API keys in request bodies are no longer accepted. Use one of the two headers above. The legacy `POST /tasks/:id/api` endpoint returns HTTP 410; use `POST /api/tasks/:id/api`.
+</Warning>
 
 ---
 
@@ -153,9 +157,12 @@ The webhook request times out after 10 seconds. Delivery failures are logged on 
 
 If enabled, authentication must be provided via one of the following methods:
 
-- **Header**: `x-api-key: your_key` or `key: your_key`
+- **Header**: `x-api-key: your_key`
 - **Authorization Header**: `Authorization: Bearer your_key`
-- **Request Body**: `{"apiKey": "your_key"}` or `{"key": "your_key"}`
+
+<Warning>
+  In Browsers 1.0, the generic `key` header and API keys in request bodies are no longer accepted. Use one of the two headers above. The legacy `POST /tasks/:id/api` endpoint returns HTTP 410; use `POST /api/tasks/:id/api`.
+</Warning>
 
 ---
 
@@ -163,7 +170,7 @@ If enabled, authentication must be provided via one of the following methods:
 
 <AccordionGroup>
   <Accordion title="GET /api/tasks/list">
-    Returns a lightweight list of all saved tasks with summary metadata (ID, name, description, mode, schedule, variables, createdAt, updatedAt) without version history or full action lists. Useful for lightweight listings and dashboard overviews. Requires API-key authentication.
+    Returns the IDs, names, and nonempty descriptions of Tasks visible to the API key. Use this lightweight list for selectors and dropdowns. Fetch a Task separately for its configuration.
 
     **Response**:
 
@@ -173,12 +180,7 @@ If enabled, authentication must be provided via one of the following methods:
         {
           "id": "task_1",
           "name": "Scraper",
-          "description": "Extracts product prices daily",
-          "mode": "agent",
-          "schedule": { "enabled": true, "cron": "0 9 * * *" },
-          "variables": {},
-          "updatedAt": "2026-08-05T18:04:12.335Z",
-          "createdAt": "2026-08-01T12:00:00.000Z"
+          "description": "Extracts product prices daily"
         }
       ]
     }
@@ -204,7 +206,7 @@ If enabled, authentication must be provided via one of the following methods:
   </Accordion>
 
   <Accordion title="POST /api/tasks">
-    Creates or updates a task. If a task with the same `id` already exists, it is overwritten. Include `?version=true` in the query string to save a version snapshot before overwriting.
+    Creates or updates a Task. Without an ID, the server assigns a random UUID-based ID. Use `?create=true` to reject an existing ID with HTTP 409, or `?update=true` to reject an absent ID with HTTP 404. Without either flag, a supplied existing ID is updated. Include `?version=true` to save a version snapshot before overwriting.
 
     **Body**:
 
@@ -654,7 +656,7 @@ Programmatic control of the managed headful browser session. Use these endpoints
   <Accordion title="POST /api/browser/open">
     Launches a headful browser session, or reattaches to the one already running. Returns a `sessionId` you can pass to other endpoints and a WebSocket endpoint suitable for connecting a Playwright or Chrome DevTools client.
 
-    Accepts either a signed-in dashboard session or an API key. Session-authenticated callers (the Figranium UI) can launch the browser without adding a header. External callers such as MCP servers or scripts authenticate with `x-api-key`, `Authorization: Bearer`, or an `apiKey` body field, as described under [Authentication](#authentication).
+    Accepts either a signed-in dashboard session or an API key. Session-authenticated callers (the Figranium UI) can launch the browser without adding a header. External callers such as MCP servers or scripts authenticate with `x-api-key` or `Authorization: Bearer`, as described under [Authentication](#authentication).
 
     **Body**:
 
@@ -989,6 +991,10 @@ A typical agent loop is `open` → `snapshot` → `click`, `fill`, `type` or `se
 ---
 
 ## Schedules
+
+<Note>
+  Schedule administration requires an authenticated dashboard session, not a scoped API key. Use the task scheduling UI for scheduling; API-key integrations can trigger existing Tasks from their own schedulers.
+</Note>
 
 <AccordionGroup>
   <Accordion title="GET /api/schedules">

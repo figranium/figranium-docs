@@ -97,7 +97,7 @@ suspend fun runFigraniumTask(parameters: RunFigraniumTaskParameters): FigraniumA
   - `outcome` (`String`): the Browsers execution outcome such as `success` or `error`. Falls back to `unknown` when the server omits it.
   - `data` (`String?`): JSON output from the approved task.
   - `runId` (`String?`): the run ID, if returned by Browsers.
-- **HTTP endpoint:** `POST /tasks/{id}/api` (via `client.runTask<JsonObject>(taskId)`)
+- **HTTP endpoint:** `POST /api/tasks/{id}/api` (via `client.runTask<JsonObject>(taskId)`)
 
 ### Data types
 

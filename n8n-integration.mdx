@@ -4,7 +4,7 @@ sidebarTitle: "n8n"
 description: "Connect Figranium Browsers to n8n workflows with the official verified community node and run browser automation tasks with dynamic inputs."
 ---
 
-The official n8n community node (`n8n-nodes-figranium`) connects n8n workflows to Figranium Browsers. Use it to execute saved browser automation tasks, pass runtime variables, and work with tasks, executions, and schedules.
+The official n8n community node (`n8n-nodes-figranium`) connects n8n workflows to Figranium Browsers. Use it to execute saved browser automation tasks, pass runtime variables, and work with Tasks and executions.
 
 ## Install the node
 
@@ -19,7 +19,7 @@ The official n8n community node (`n8n-nodes-figranium`) connects n8n workflows t
     Create a **Figranium Browsers API** credential with your Figranium Browsers **Base URL** and **API key**. Use the base URL without a trailing slash. If you need an API key, see [Get Your Figranium Browsers API Key](/api-key).
   </Step>
   <Step title="Choose an operation">
-    Select **Execute Task** to run a saved task, or choose one of the task, execution, or schedule operations.
+    Select **Execute Task** to run a saved task, or choose one of the Task or execution operations.
   </Step>
   <Step title="Map variables">
     For task execution, provide runtime variables as name/value pairs. n8n expressions such as `{{ $json.product_url }}` can supply values from earlier nodes.
@@ -32,7 +32,7 @@ The official n8n community node (`n8n-nodes-figranium`) connects n8n workflows t
 
 ## Operations
 
-The node can execute tasks, create and manage task definitions, list execution history, and manage schedules and scheduler status.
+The node can execute Tasks, create and manage Task definitions, and list execution history. Schedule recurring n8n runs using n8n’s Schedule Trigger, or configure Browsers schedules in its dashboard. Dedicated Browsers schedule administration requires a dashboard session and cannot be authenticated with an API key.
 
 For the underlying endpoints, see the [REST API Reference](/rest-api).
 

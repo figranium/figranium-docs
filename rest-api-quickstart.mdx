@@ -35,7 +35,7 @@ curl http://localhost:11345/api/tasks/list \
   -H "x-api-key: YOUR_API_KEY"
 ```
 
-Browsers also accepts `Authorization: Bearer YOUR_API_KEY` and the `key` header. If authentication is enabled, protected endpoints require one of these formats.
+Browsers also accepts `Authorization: Bearer YOUR_API_KEY`. Protected API endpoints require one of these two formats; the legacy `key` header and request-body credentials are not accepted in 1.0.
 
 ## 3. Trigger a Task
 

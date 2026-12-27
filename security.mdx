@@ -30,7 +30,7 @@ No configuration is required — timing equalization is always active on the log
 
 ### Timing-safe API key comparison
 
-API key authentication on every API endpoint that accepts `x-api-key`, `Authorization: Bearer`, or a `key` header is hardened against timing attacks. Instead of comparing the provided key to the stored key directly, Figranium Browsers computes an HMAC-SHA256 of each key against a freshly generated random salt and compares the resulting digests with `crypto.timingSafeEqual`.
+API key authentication on every API endpoint that accepts `x-api-key` or `Authorization: Bearer` is hardened against timing attacks. Instead of comparing the provided key to the stored key directly, Figranium Browsers computes an HMAC-SHA256 of each key against a freshly generated random salt and compares the resulting digests with `crypto.timingSafeEqual`.
 
 This means:
 

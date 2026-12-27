@@ -167,9 +167,9 @@ client = Figranium(api_key=os.environ["FIGRANIUM_API_KEY"])
   </Accordion>
 
   <Accordion title="`run`">
-    Execute a task and return its result. This is the public execution endpoint, reachable at `/tasks/{id}/api`.
+    Execute a task and return its result. This is the public execution endpoint, reachable at `/api/tasks/{id}/api`.
 
-    - **HTTP endpoint:** `POST /tasks/{id}/api`
+    - **HTTP endpoint:** `POST /api/tasks/{id}/api`
     - **Signature:** `run(task_id, input=None, *, options=None) -> ExecutionResult`
 
     ```python run_task.py
