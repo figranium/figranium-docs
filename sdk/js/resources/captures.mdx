@@ -1,10 +1,10 @@
 ---
-title: "CapturesResource: Manage Recordings, Screenshots, and Cookies"
-description: "Use the Figranium Browsers JavaScript SDK to list captures, delete recordings, manage browser cookies, and clear screenshots. Covers every CapturesResource method with typed examples."
+title: "CapturesResource: Recordings and Screenshots"
+description: "List recordings and screenshots, filter by execution, and remove captures with the Figranium Browsers SDK."
 sidebarTitle: "Captures"
 ---
 
-The `CapturesResource` gives you access to recordings, screenshots, and browser cookies produced during task executions. You can list captures for a specific run, delete individual files, inspect stored cookies, and bulk-clear screenshots or cookies when you need to reclaim space or reset state.
+The `captures` resource lists recordings and screenshots from task executions and supports capture cleanup. Cookie storage is managed separately through named cookie states.
 
 ```ts
 import { Figranium } from "@figranium/sdk";
@@ -12,9 +12,9 @@ import { Figranium } from "@figranium/sdk";
 const figranium = new Figranium({ apiKey: process.env.FIGRANIUM_API_KEY! });
 ```
 
-<Warning>
-  **Browsers 1.0 / Edge migration:** the legacy global cookie methods on this page return HTTP 410 on the new major-version API. They are documented below for older server versions only. Listing, downloading and deleting ordinary captures is unchanged. For 1.0, select a named cookie state in the dashboard's Vault; use the authenticated dashboard-session endpoints described in [Session State & TTL](/session-state#browsers-10-named-cookie-states). API keys alone do not authorize cookie-state administration. Do not translate a global clear into a write to an arbitrary or default state.
-</Warning>
+<Note>
+  Current SDK source exposes `cookieStates` to manage named cookie/storage states with an authenticated workspace session (the published JavaScript SDK 0.7.0 already uses this resource). Legacy SDK methods for global cookie list/delete/clear are not part of the current Captures resource. Their old HTTP routes return 410 on Browsers 1.0/Edge. See [named cookie state migration](/session-state#browsers-10-named-cookie-states). Capture list and screenshot operations continue to work; use a session for capture deletion/clear operations as required by the self-hosted API.
+</Note>
 
 ## Methods
 
@@ -75,36 +75,6 @@ const figranium = new Figranium({ apiKey: process.env.FIGRANIUM_API_KEY! });
     ```
   </Accordion>
 
-  <Accordion title="`cookies` (legacy servers only)">
-    List stored browser cookies and their origins.
-
-    - **HTTP endpoint:** `GET /api/data/cookies`
-    - **Signature:** `captures.cookies(options?: RequestOptions)`
-    - **Returns:** `{ cookies: UnknownRecord[]; origins: UnknownRecord[] }`
-
-    ```ts list-cookies.ts
-    const { cookies, origins } = await figranium.captures.cookies();
-    
-    console.log(`Found ${cookies.length} cookies across ${origins.length} origins`);
-    ```
-  </Accordion>
-
-  <Accordion title="`deleteCookie` (legacy servers only)">
-    Remove a specific cookie by name, optionally scoped to a domain and path.
-
-    - **HTTP endpoint:** `POST /api/data/cookies/delete`
-    - **Signature:** `captures.deleteCookie(cookie: { name: string; domain?: string; path?: string }, options?: RequestOptions)`
-    - **Returns:** `{ success: boolean }`
-
-    ```ts delete-cookie.ts
-    const { success } = await figranium.captures.deleteCookie({
-      name: "session_id",
-      domain: "example.com",
-      path: "/",
-    });
-    ```
-  </Accordion>
-
   <Accordion title="`clear`">
     Delete all screenshots at once.
 
@@ -117,38 +87,11 @@ const figranium = new Figranium({ apiKey: process.env.FIGRANIUM_API_KEY! });
     ```
   </Accordion>
 
-  <Accordion title="`clearCookies` (legacy servers only)">
-    Delete all stored cookies.
-
-    - **HTTP endpoint:** `POST /api/data/clear-cookies`
-    - **Signature:** `captures.clearCookies(options?: RequestOptions)`
-    - **Returns:** `{ success: boolean }`
-
-    ```ts clear-cookies.ts
-    const { success } = await figranium.captures.clearCookies();
-    ```
-  </Accordion>
 </AccordionGroup>
 
-## Legacy-server example: list captures for a run and delete cookies
+## Cookie state administration
 
-This example combines `list` and `deleteCookie` to clean up after a run: it lists captures for a specific run, then removes a session cookie for the target domain.
-
-```ts cleanup-after-run.ts
-const { captures } = await figranium.captures.list({ runId: "run_abc123" });
-
-const recording = captures.find((c) => c.type === "recording");
-if (recording) {
-  console.log(`Recording: ${recording.name} (${recording.size} bytes)`);
-}
-
-const { success } = await figranium.captures.deleteCookie({
-  name: "auth_token",
-  domain: "example.com",
-});
-
-console.log("Cookie deleted:", success);
-```
+To inspect, rename, update or delete a named state, use the `cookieStates` resource with an authenticated workspace session and an explicit state ID. Do not send browser cookie values to logs. See [Session State & TTL](/session-state#browsers-10-named-cookie-states) for migration from the removed global methods.
 
 ## Related resources
 

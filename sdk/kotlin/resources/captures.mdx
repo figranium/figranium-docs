@@ -1,10 +1,10 @@
 ---
-title: "CapturesResource: Recordings, Screenshots, and Cookies"
+title: "CapturesResource: Recordings and Screenshots"
 sidebarTitle: "Captures"
-description: "Use the Figranium Browsers Kotlin SDK to list captures, delete recordings, manage browser cookies, and clear screenshots. Covers every CapturesResource method with typed examples."
+description: "List recordings and screenshots, filter by execution, and remove captures with the Figranium Browsers SDK."
 ---
 
-The `captures` resource on the Figranium Browsers Kotlin SDK gives you access to recordings, screenshots, and browser cookies produced during task executions. You can list captures for a specific run, delete individual files, inspect stored cookies, and bulk-clear screenshots or cookies when you need to reclaim space or reset state.
+The `captures` resource lists recordings and screenshots from task executions and supports capture cleanup. Cookie storage is managed separately through named cookie states.
 
 ```kotlin main.kt
 import dev.figranium.sdk.Figranium
@@ -14,9 +14,9 @@ val client = Figranium(
 )
 ```
 
-<Warning>
-  **Browsers 1.0 / Edge migration:** the legacy global cookie methods on this page return HTTP 410 on the new major-version API. They are documented below for older server versions only. Listing, downloading and deleting ordinary captures is unchanged. For 1.0, select a named cookie state in the dashboard's Vault; use the authenticated dashboard-session endpoints described in [Session State & TTL](/session-state#browsers-10-named-cookie-states). API keys alone do not authorize cookie-state administration. Do not translate a global clear into a write to an arbitrary or default state.
-</Warning>
+<Note>
+  Current SDK source exposes `cookieStates` to manage named cookie/storage states with an authenticated workspace session. Legacy SDK methods for global cookie list/delete/clear are not part of the current Captures resource. Their old HTTP routes return 410 on Browsers 1.0/Edge. See [named cookie state migration](/session-state#browsers-10-named-cookie-states). Capture list and screenshot operations continue to work; use a session for capture deletion/clear operations as required by the self-hosted API.
+</Note>
 
 ## Methods
 
@@ -64,33 +64,6 @@ val client = Figranium(
     ```
   </Accordion>
 
-  <Accordion title="`cookies` (legacy servers only)">
-    List stored browser cookies and their origins.
-
-    - **HTTP endpoint:** `GET /api/data/cookies`
-    - **Signature:** `captures.cookies(options: RequestOptions = RequestOptions()): JsonObject`
-
-    ```kotlin list_cookies.kt
-    val result = client.captures.cookies()
-    println("Found cookies across origins")
-    ```
-  </Accordion>
-
-  <Accordion title="`deleteCookie` (legacy servers only)">
-    Remove a specific cookie by name, optionally scoped to a domain and path.
-
-    - **HTTP endpoint:** `POST /api/data/cookies/delete`
-    - **Signature:** `captures.deleteCookie(name: String, domain: String? = null, path: String? = null, options: RequestOptions = RequestOptions()): JsonObject`
-
-    ```kotlin delete_cookie.kt
-    val result = client.captures.deleteCookie(
-        "session_id",
-        domain = "example.com",
-        path = "/"
-    )
-    ```
-  </Accordion>
-
   <Accordion title="`clear`">
     Delete all screenshots at once.
 
@@ -102,37 +75,11 @@ val client = Figranium(
     ```
   </Accordion>
 
-  <Accordion title="`clearCookies` (legacy servers only)">
-    Delete all stored cookies.
-
-    - **HTTP endpoint:** `POST /api/data/clear-cookies`
-    - **Signature:** `captures.clearCookies(options: RequestOptions = RequestOptions()): JsonObject`
-
-    ```kotlin clear_cookies.kt
-    val result = client.captures.clearCookies()
-    ```
-  </Accordion>
 </AccordionGroup>
 
-## Legacy-server example: list captures for a run and delete cookies
+## Cookie state administration
 
-This example combines `list` and `deleteCookie` to clean up after a run: it lists captures for a specific run, then removes a session cookie for the target domain.
-
-```kotlin cleanup_after_run.kt
-val captures = client.captures.list(runId = "run_abc123")
-
-val recording = captures.firstOrNull { it.type == "recording" }
-if (recording != null) {
-    println("Recording: ${recording.name} (${recording.size} bytes)")
-}
-
-val deleteResult = client.captures.deleteCookie(
-    "auth_token",
-    domain = "example.com"
-)
-
-println("Cookie deleted")
-```
+To inspect, rename, update or delete a named state, use the `cookieStates` resource with an authenticated workspace session and an explicit state ID. Do not send browser cookie values to logs. See [Session State & TTL](/session-state#browsers-10-named-cookie-states) for migration from the removed global methods.
 
 ## Model
 
