@@ -13,6 +13,10 @@ import os
 client = Figranium(api_key=os.environ["FIGRANIUM_API_KEY"])
 ```
 
+<Warning>
+  **Browsers 1.0 / Edge migration:** the legacy global cookie methods on this page return HTTP 410 on the new major-version API. They are documented below for older server versions only. Listing, downloading and deleting ordinary captures is unchanged. For 1.0, select a named cookie state in the dashboard's Vault; use the authenticated dashboard-session endpoints described in [Session State & TTL](/session-state#browsers-10-named-cookie-states). API keys alone do not authorize cookie-state administration. Do not translate a global clear into a write to an arbitrary or default state.
+</Warning>
+
 ## Methods
 
 <AccordionGroup>
@@ -58,7 +62,7 @@ client = Figranium(api_key=os.environ["FIGRANIUM_API_KEY"])
     ```
   </Accordion>
 
-  <Accordion title="`cookies`">
+  <Accordion title="`cookies` (legacy servers only)">
     List stored browser cookies and their origins.
 
     - **HTTP endpoint:** `GET /api/data/cookies`
@@ -71,7 +75,7 @@ client = Figranium(api_key=os.environ["FIGRANIUM_API_KEY"])
     ```
   </Accordion>
 
-  <Accordion title="`delete_cookie`">
+  <Accordion title="`delete_cookie` (legacy servers only)">
     Remove a specific cookie by name, optionally scoped to a domain and path.
 
     - **HTTP endpoint:** `POST /api/data/cookies/delete`
@@ -99,7 +103,7 @@ client = Figranium(api_key=os.environ["FIGRANIUM_API_KEY"])
     ```
   </Accordion>
 
-  <Accordion title="`clear_cookies`">
+  <Accordion title="`clear_cookies` (legacy servers only)">
     Delete all stored cookies.
 
     - **HTTP endpoint:** `POST /api/data/clear-cookies`
@@ -112,7 +116,7 @@ client = Figranium(api_key=os.environ["FIGRANIUM_API_KEY"])
   </Accordion>
 </AccordionGroup>
 
-## Working example: list captures for a run and delete cookies
+## Legacy-server example: list captures for a run and delete cookies
 
 This example combines `list` and `delete_cookie` to clean up after a run: it lists captures for a specific run, then removes a session cookie for the target domain.
 

@@ -77,7 +77,25 @@ Set `SESSION_COOKIE_SECURE=true` in your `.env` when Browsers is served over HTT
 
 ---
 
-## Browser Session State (Cookies & Storage)
+## Browsers 1.0 named cookie states
+
+On current Edge builds and the upcoming Browsers 1.0 release, browser state is managed by the Vault and attached to tasks using `cookieStateId`. When omitted, a new task uses `cookies_default`; an explicit `null` runs in a fresh, unsaved cookie context. Older `statelessExecution` values are migrated to the new representation. Existing shared browser state is migrated into Default rather than silently discarded.
+
+The following self-hosted endpoints require an authenticated dashboard session, not a scoped API key. For mutations, use a same-origin request from the dashboard session. Select the exact state ID first; never implicitly clear another state's storage.
+
+| Operation | 1.0 endpoint |
+| :-- | :-- |
+| List named states | `GET /api/cookie-states` |
+| Read one state (including cookies and origins) | `GET /api/cookie-states/:id` |
+| Create a new empty state | `POST /api/cookie-states` with `{ "name": "My state" }` |
+| Replace one state's storage | `PATCH /api/cookie-states/:id` with `{ "state": { "cookies": [], "origins": [] } }` to reset that selected state |
+| Delete a non-default named state | `DELETE /api/cookie-states/:id` |
+
+To remove only one cookie, read the selected state, filter its `state.cookies` by the exact name/domain/path, then PATCH the remaining cookies **and the unchanged `state.origins`**. To clear only cookies but preserve origin storage, send an empty cookies array and the unchanged origins. The Default state cannot be deleted. Cookie values may contain sensitive login credentials; do not publish or log them.
+
+The legacy global `/api/cookies`, `/api/cookies/delete`, `/api/clear-cookies` and equivalent `/api/data/...` routes return HTTP 410 with a migration message on 1.0. The older SDK cookie helpers target those routes; use the Vault or the authenticated named-state API instead. The older browser profile and session-snapshot documentation below is retained for reference on earlier installations.
+
+## Browser Session State (Cookies & Storage) — legacy behavior
 
 Browser session state refers to the cookies, local storage, and other browser data accumulated during task automation. This is separate from the dashboard login session.
 
@@ -150,7 +168,7 @@ Browser session state refers to the cookies, local storage, and other browser da
 
 ---
 
-## Headful-to-Agent/Scrape Cookie Sync
+## Headful-to-Agent/Scrape Cookie Sync — legacy behavior
 
 Cookies accumulated during a **headful (VNC) browser session** are shared with agent and scrape runs automatically. This is done via a JSON snapshot file:
 
@@ -213,12 +231,12 @@ Changes to allowed IPs or tasks take effect within 5 seconds without a server re
 
 ## Rate Limit Windows
 
-Authentication and data API endpoints use a sliding 15-minute window:
+Authentication and data API endpoints have separate rate-limit windows:
 
 | Endpoint Type | Env Variable | Default |
 | :-- | :-- | :-- |
 | Login attempts | `AUTH_RATE_LIMIT_MAX` | 10 per 15 min |
-| Data API requests | `DATA_RATE_LIMIT_MAX` | 100 per 15 min |
+| Data API requests (1.0) | `DATA_RATE_LIMIT_MAX` | 100 per minute |
 
 ---
 
@@ -229,13 +247,15 @@ Browsers previously stored cookies in a single `storage_state.json` file. As of 
 1. Reads cookies from the old `storage_state.json`.
 2. Filters out any expired cookies.
 3. Injects the valid cookies into all three profile directories.
-4. Deletes `storage_state.json`.
+4. On 1.0, archives the original bytes only after all destination profiles migrate successfully; malformed or partially migrated originals are retained.
 
 No manual action is required. If migration fails partway through, the file is retained so the next startup can retry.
 
 ---
 
-## Clearing Session Data
+## Clearing Session Data — legacy global routes
+
+The first three actions below apply only to earlier server versions; in 1.0, use [named cookie states](#browsers-10-named-cookie-states) and explicitly select the state to update. Dashboard-session invalidation and execution-log management are separate operations.
 
 | Action | How |
 | :-- | :-- |
