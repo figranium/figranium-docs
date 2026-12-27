@@ -4,7 +4,7 @@ sidebarTitle: "Introduction"
 description: "Choose an official Figranium Browsers SDK for JavaScript, Python, Swift, or Kotlin. Compare runtimes, install commands, and shared features for automating browser tasks."
 ---
 
-Figranium Browsers' official SDKs connect your code to a running Browsers server. Use them to save and run tasks, stream execution events, and manage schedules, captures, and Cabinets from JavaScript, Python, Swift, or Kotlin, without hand-writing HTTP requests.
+Figranium Browsers' official SDKs connect your code to a running Browsers server. Use them to save and run tasks, stream execution events, and manage captures and Cabinets from JavaScript, Python, Swift, or Kotlin, without hand-writing HTTP requests.
 
 ## Choose an SDK
 
@@ -64,9 +64,9 @@ implementation("dev.figranium:figranium:0.1.0")
 ## What every SDK can do
 
 - Save, update, version, and roll back tasks.
-- Run tasks with runtime variables, or call `scrape`, `agent`, and `headful` directly.
+- Run saved Tasks with runtime variables. Direct `scrape`, `agent`, and `headful` calls require a dashboard session.
 - Stream live execution and selector events over Server-Sent Events.
-- Manage schedules, captures, cookies, and Cabinets.
+- Manage captures and Cabinets. Dedicated schedule and named cookie-state administration require a dashboard session.
 - Open and inspect headful browser sessions.
 
 ## Before you start

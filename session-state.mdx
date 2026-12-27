@@ -93,7 +93,15 @@ The following self-hosted endpoints require an authenticated dashboard session, 
 
 To remove only one cookie, read the selected state, filter its `state.cookies` by the exact name/domain/path, then PATCH the remaining cookies **and the unchanged `state.origins`**. To clear only cookies but preserve origin storage, send an empty cookies array and the unchanged origins. The Default state cannot be deleted. Cookie values may contain sensitive login credentials; do not publish or log them.
 
-The legacy global `/api/cookies`, `/api/cookies/delete`, `/api/clear-cookies` and equivalent `/api/data/...` routes return HTTP 410 with a migration message on 1.0. The older SDK cookie helpers target those routes; use the Vault or the authenticated named-state API instead. The older browser profile and session-snapshot documentation below is retained for reference on earlier installations.
+The legacy global `/api/cookies`, `/api/cookies/delete`, `/api/clear-cookies` and equivalent `/api/data/...` routes return HTTP 410 with a migration message on 1.0. Earlier SDK releases may still expose helpers for those routes; use the Vault or the authenticated named-state API instead. The older browser profile and session-snapshot documentation below is retained for reference on earlier installations.
+
+Agent and headful browser contexts restore browser storage snapshots; plain HTTP scraping uses cookies rather than a JavaScript browser context.
+
+### Legacy session IDs in 1.0
+
+Existing Agent Tasks using a legacy `sessionId` with Default continue to read and write their own snapshot. A non-default named Vault state takes precedence over a legacy session ID; No State takes precedence over both. Named and legacy storage are never combined or written back to one another. For new integrations, use named Vault states.
+
+The following sections describe pre-1.0 profile and session behavior and are provided for migration reference.
 
 ## Browser Session State (Cookies & Storage) — legacy behavior
 

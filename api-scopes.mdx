@@ -67,6 +67,8 @@ Use an allowlist when an integration only needs to run one workflow or manage a 
 | List or create Cabinets, or download Cabinet items | `tasks:manage` |
 | Read captures or screenshots | `tasks:manage` |
 
+Schedule administration, named cookie-state administration, and direct execution routes require a dashboard session regardless of key scope.
+
 When a key runs a Task with `POST /api/tasks/:id/api`, the request cannot override the Task's `extractionScript`. Requests that include it return `400 EXTRACTION_SCRIPT_OVERRIDE_FORBIDDEN`.
 
 The exact endpoint behavior is documented in the [REST API Reference](/rest-api). Health and capabilities endpoints are available for checking server status and supported features.

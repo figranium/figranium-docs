@@ -1,122 +1,51 @@
 ---
 title: "Run Tasks with Stateless Execution for Clean Browser Sessions"
 sidebarTitle: "Stateless Mode"
-description: "Learn how Figranium Browsers' stateless execution mode isolates each run with no cookies or storage persistence. Compare with stateful mode and enable via UI or API."
+description: "Use No State in Figranium Browsers 1.0 to run Tasks without persisting authentication or browser storage."
 ---
 
-By default, Figranium Browsers maintains persistent browser profiles on disk across task runs. **Stateless Execution** allows you to bypass this for tasks that require a clean, isolated browser environment.
+In Browsers 1.0, the Vault manages reusable cookie states. Choose **No State** when a Task needs a fresh browser context without loading or saving state. This replaces the older Stateless Execution toggle.
 
-## What is Stateless Execution?
+## Stateful versus detached
 
-When enabled, Browsers launches the browser context **without loading** any existing cookies, local storage, IndexedDB, or session data. Once the task completes, all session data generated during the run is **discarded** and not saved back to the global storage state.
-
-Think of it as opening a private/incognito window for each task run.
-
-## Stateful vs Stateless
-
-<CardGroup cols={2}>
-  <Card title="Stateful (default)" icon="database">
-    Without stateless mode, Browsers:
-
-    1. Launches the browser using a persistent profile directory on disk (`data/browser-profile` for agent mode, `data/browser-profile-scrape` for scrape mode).
-    2. Runs the task with the full browser context available (logged-in sessions, preferences, etc.).
-    3. The browser profile is updated automatically — cookies and storage persist to disk as the session progresses.
-    4. The next task run starts with those saved cookies already loaded from the profile directory.
-
-    This is ideal for tasks that require a persistent login — you log in once, and subsequent runs reuse the session without re-authenticating.
-  </Card>
-
-  <Card title="Stateless" icon="shield">
-    With stateless mode enabled:
-
-    1. The browser starts as a true incognito session — launched in-memory with no disk profile directory at all (no cookies, no local storage, no session).
-    2. After execution, all generated cookies and storage are **thrown away** — nothing is written to disk.
-    3. No persistent browser profile is ever read from or written to by Browsers.
-
-    Each run is completely independent and isolated from every other run.
-  </Card>
-</CardGroup>
-
-## Use Cases
-
-| Scenario | Recommended Mode |
+| Need | Cookie state |
 | :-- | :-- |
-| Persistent login session reuse | Stateful (default) |
-| Testing a login flow from scratch | **Stateless** |
-| Multi-account automation | **Stateless** |
-| Scraping public data without personalization | **Stateless** |
-| Privacy-sensitive workflows | **Stateless** |
-| Refreshing auth tokens periodically | Stateful (default) |
+| Reuse a login | Default or a named Vault state |
+| Automate multiple accounts | Separate named Vault states |
+| Test a login from scratch | No State |
+| Run without persisting cookies or origin storage | No State |
 
-**Common use cases explained:**
+A detached run starts without saved cookies or origin storage and does not save browser state back to the Vault. It does not disable execution history, downloads, recordings, or other explicitly configured outputs.
 
-- **Testing Logins**: Confirm your login flow works for a brand-new user, with no saved cookies interfering.
-- **Multi-Account Management**: Run tasks for different accounts without manually clearing cookies between runs.
-- **Scraping Public Data**: Avoid being served personalized content based on previous browsing history stored in cookies.
-- **Privacy**: Prevent cross-task data leakage when automating sensitive workflows for different users or organizations.
-
-## How to Enable in the Editor
+## Enable No State in the editor
 
 <Steps>
-  <Step title="Open task settings">
-    Open your task in the **Task Editor** and click the **Settings** panel (gear icon, top-right of the editor).
+  <Step title="Open the Task">
+    Open the Task in the editor, then open its **States** settings.
   </Step>
-  <Step title="Toggle stateless execution">
-    Under the **General** tab, toggle on **Stateless execution**.
+  <Step title="Choose a cookie state">
+    In the Cookie state selector, choose **No State** (Clean / Detached session).
   </Step>
-  <Step title="Save the task">
-    Save the task to apply the change.
+  <Step title="Save">
+    Save the Task. Its future runs will use a fresh context.
   </Step>
 </Steps>
 
-## How to Enable via API
+## Enable No State through the REST API
 
-Pass `statelessExecution: true` in the request body when triggering a run:
+Update the saved Task definition using a key with **Manage tasks** access:
 
-```json
-POST /api/tasks/:id/api
-Content-Type: application/json
-
-{
-  "variables": {
-    "username": "user@example.com"
-  },
-  "statelessExecution": true
-}
+```bash
+curl -X PATCH http://localhost:11345/api/tasks/TASK_ID \
+  -H "x-api-key: YOUR_MANAGE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"cookieStateId":null}'
 ```
 
-You can also bake `statelessExecution: true` into the saved task definition itself, so every run — whether triggered from the UI, API, or scheduler — always runs stateless.
+Then trigger the saved Task normally with `POST /api/tasks/TASK_ID/api` using a key with **Run tasks** access.
 
-## Combining with Proxy Rotation
+Existing older Task definitions using `statelessExecution: true` are migrated to No State. Use `cookieStateId: null` in new Task definitions.
 
-## Combining with Proxy Rotation
+## Reuse separate logins
 
-Stateless execution pairs naturally with proxy rotation. Each run:
-
-- Starts fresh with no cookies (looks like a brand-new visitor)
-- Routes through a different proxy IP (looks like a different device/location)
-
-This combination is effective for tasks that need to avoid rate limiting or per-account blocking.
-
-To enable both:
-
-<Steps>
-  <Step title="Enable stateless execution">
-    Toggle **Stateless execution** on in task settings.
-  </Step>
-  <Step title="Configure proxy rotation">
-    Configure **Proxy Rotation** in **Settings \> Proxies** and enable it for the task.
-  </Step>
-</Steps>
-
-## Isolating Multiple Identities Instead
-
-If your goal is not a clean browser but rather **separate cookies per account or tenant**, stateless execution is the wrong tool — every run would have to log in from scratch. Use a **named session snapshot** instead: pass `sessionId` with the run to persist cookies into `data/sessions/<sessionId>.json` and restore them on the next run with the same name.
-
-See [Named Session Snapshots](/session-state#named-session-snapshots-sessionid) for details.
-
-## Performance Consideration
-
-<Tip>
-  Stateless tasks take slightly longer per run when they require authentication, because they must log in from scratch every time. For tasks that run frequently and need a logged-in state, use stateful mode (default) and implement a separate "Refresh Login" task on a schedule to keep cookies fresh. Use stateless mode only when each run truly requires an isolated environment.
-</Tip>
+Create named states in the [Vault](/session-state#browsers-10-named-cookie-states) and attach the appropriate state to each Task. Keep cookie values and state exports private, because they can include login credentials.
