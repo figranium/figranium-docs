@@ -16,6 +16,16 @@ Stay up to date with the latest changes to Figranium. For documentation changes,
   - **Fixes**: Node.js session mutations now send a CSRF-compatible header, execution event streams require a `runId`, and Task, cookie-state, Baserow output, and Cabinet response types match the server. Unsupported AI Task endpoint methods were removed.
 </Update>
 
+<Update label="2026-12-29" description="Python SDK v0.3.1">
+  ## Python SDK v0.3.1
+
+  - **Browsers 1.0 compatibility**: saved Task runs in the synchronous and asynchronous clients use the canonical `POST /api/tasks/{id}/api` endpoint. See [Tasks](/sdk/python/resources/tasks).
+  - **Session-only workspace administration**: clients signed in with a workspace session can manage named cookie states with `cookie_states`, manage scoped API keys with `api_keys`, and delete a saved Task version with `tasks.delete_version()`. API-key clients cannot call these methods. See [Authentication](/sdk/python/authentication) and [Session State](/session-state#browsers-10-named-cookie-states).
+  - **Full execution results**: `executions.list()` picks the right route for session and API-key clients, and API-key clients with the `results:read` scope can read complete execution results. See [Executions](/sdk/python/resources/executions).
+  - **Redirects are rejected**: requests and streams never follow HTTP redirects, even with an injected HTTPX client set to follow them, and raise `FigraniumError` with code `REDIRECT_NOT_ALLOWED`. Credentials also stay isolated per client when several clients share one HTTPX client. See [Errors](/sdk/python/errors).
+  - **Fixes**: Task summaries route correctly for session clients, and Task, cookie-state, selector variable, Baserow output and Cabinet types match the server. The retired `generate_selector` and `generate_script` methods were removed.
+</Update>
+
 <Update label="2026-11-28" description="Figranium v0.24.0">
   ## Figranium v0.24.0
 
