@@ -26,6 +26,13 @@ Stay up to date with the latest changes to Figranium. For documentation changes,
   - **Fixes**: Task summaries route correctly for session clients, and Task, cookie-state, selector variable, Baserow output and Cabinet types match the server. The retired `generate_selector` and `generate_script` methods were removed.
 </Update>
 
+<Update label="2026-12-29" description="MCP v2.0.0">
+  ## MCP v2.0.0
+
+  - **Browsers 1.0 compatibility**: `task_execute` runs saved Tasks through the canonical `POST /api/tasks/{id}/api` endpoint. It validates request parameters before sending and reports execution errors returned by the server.
+  - **Breaking: schedule tools removed**: `schedule_list`, `schedule_get_all_status`, `schedule_get_status`, `schedule_set`, `schedule_delete` and `schedule_describe` are no longer available over API-key MCP connections, because schedule administration requires a dashboard session. Configure schedules in the [Browsers dashboard](/task-scheduling). See [MCP Integration](/mcp-integration#scheduling).
+</Update>
+
 <Update label="2026-11-28" description="Figranium v0.24.0">
   ## Figranium v0.24.0
 
