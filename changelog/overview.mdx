@@ -6,6 +6,16 @@ sidebarTitle: "Changelog"
 
 Stay up to date with the latest changes to Figranium. For documentation changes, see the source repository directly.
 
+<Update label="2026-12-29" description="JavaScript SDK v0.7.1">
+  ## JavaScript SDK v0.7.1
+
+  - **Browsers 1.0 compatibility**: saved Task runs use the canonical `POST /api/tasks/{id}/api` endpoint. Task definitions accept `cookieStateId` to pick a named, default, or fresh cookie state, and the `selector` variable type. See [Tasks](/sdk/js/resources/tasks) and [Session State](/session-state).
+  - **Task version deletion**: session-authenticated clients can delete a single saved Task version with `tasks.deleteVersion()`.
+  - **Execution results with API keys**: scoped API-key clients can read complete execution results, while Task summaries and execution lists route correctly for both session and API-key clients. Workspace administration stays session-only. See [Authentication](/sdk/js/authentication).
+  - **Redirects are rejected**: authenticated requests and streams no longer follow HTTP redirects, so credentials are never forwarded to another URL. Point the client at your server's final base URL. See [Errors](/sdk/js/errors).
+  - **Fixes**: Node.js session mutations now send a CSRF-compatible header, execution event streams require a `runId`, and Task, cookie-state, Baserow output, and Cabinet response types match the server. Unsupported AI Task endpoint methods were removed.
+</Update>
+
 <Update label="2026-11-28" description="Figranium v0.24.0">
   ## Figranium v0.24.0
 
