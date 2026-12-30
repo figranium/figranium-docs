@@ -1,0 +1,117 @@
+---
+title: "Configure the Figranium Browsers SDK Client"
+sidebarTitle: "Client"
+description: "Configure the Figranium Browsers JavaScript SDK: baseUrl, API key, timeouts, custom fetch, and default headers merged into every request."
+---
+
+The `Figranium` class takes a single options object. Every option is optional; the SDK falls back to sensible defaults so a local install works with `new Figranium({ apiKey })`.
+
+## Constructor options
+
+<ParamField path="baseUrl" type="string">
+  Absolute URL of your Figranium Browsers server. Must use `http` or `https`. Trailing slashes are trimmed. Defaults to `http://localhost:11345`.
+</ParamField>
+
+<ParamField path="apiKey" type="string">
+  API key sent as `Authorization: Bearer <key>` by default. Create keys from the Figranium Browsers web UI.
+</ParamField>
+
+<ParamField path="apiKeyHeader" type="string">
+  Header name for the API key. Either `"authorization"` (default) or `"x-api-key"`.
+</ParamField>
+
+<ParamField path="timeoutMs" type="number">
+  Client-wide default timeout for non-stream requests, in milliseconds. Defaults to `30_000` (30 seconds). Streams have no default timeout.
+</ParamField>
+
+<ParamField path="fetch" type="function">
+  Any `fetch`-compatible implementation. Useful for tracing, retries, cookie jars, test doubles, or proxying through instrumented HTTP clients.
+</ParamField>
+
+<ParamField path="headers" type="HeadersInit">
+  Default headers merged into every request. Per-call `headers` override these.
+</ParamField>
+
+## Option details
+
+### `baseUrl`
+
+```ts
+new Figranium({ baseUrl: "https://figranium.example" });
+```
+
+### `apiKey` and `apiKeyHeader`
+
+Pass `apiKey` to authenticate every request with an API key. By default the key is sent as `Authorization: Bearer <key>`. Set `apiKeyHeader: "x-api-key"` if your deployment expects that header.
+
+```ts
+new Figranium({ apiKey: "fig_...", apiKeyHeader: "x-api-key" });
+```
+
+See [Authentication](/browsers/sdk/js/authentication) for how to create and manage API keys.
+
+### `timeoutMs`
+
+Client-wide default timeout for non-stream requests, in milliseconds. Defaults to `30_000` (30 seconds). Streams have no default timeout; set a per-call `timeoutMs` if you want a terminal deadline.
+
+```ts
+new Figranium({ apiKey: "fig_...", timeoutMs: 60_000 });
+```
+
+Individual requests can override this per call with `{ timeoutMs }`. See [Request options](/browsers/sdk/js/request-options).
+
+### `fetch`
+
+Provide any `fetch`-compatible implementation. Useful for tracing, retries, cookie jars, test doubles, or proxying through instrumented HTTP clients.
+
+```ts
+const figranium = new Figranium({
+  apiKey: "fig_...",
+  fetch: instrumentedFetch,
+});
+```
+
+### `headers`
+
+Default headers merged into every request. Per-call `headers` override these.
+
+```ts
+new Figranium({
+  apiKey: "fig_...",
+  headers: { "x-client-name": "my-service" },
+});
+```
+
+## Complete example
+
+```ts
+import { Figranium } from "@figranium/sdk";
+
+const figranium = new Figranium({
+  baseUrl: process.env.FIGRANIUM_BASE_URL,
+  apiKey: process.env.FIGRANIUM_API_KEY!,
+  timeoutMs: 45_000,
+  headers: { "x-client-name": "orders-worker" },
+});
+```
+
+## Client resources
+
+The `Figranium` instance exposes one property per resource, plus a few top-level convenience helpers.
+
+| Property | Purpose |
+| :-- | :-- |
+| [`tasks`](/browsers/sdk/js/resources/tasks) | List, save, version, update, delete, and execute tasks |
+| [`executions`](/browsers/sdk/js/resources/executions) | List, inspect, stop, delete, clear, and stream runs |
+| [`schedules`](/browsers/sdk/js/resources/schedules) | Configure, describe, disable, and inspect schedules |
+| [`captures`](/browsers/sdk/js/resources/captures) | List and delete recordings and screenshots; manage cookies |
+| [`browser`](/browsers/sdk/js/resources/browser) | Open browser sessions, highlight selectors, inspect headful sessions |
+| [`execution`](/browsers/sdk/js/resources/execution) | Direct `scrape`, `agent`, and `headful` execution endpoints |
+| [`health`](/browsers/sdk/js/resources/health) | Service health check |
+
+Top-level shortcuts:
+
+- `figranium.runTask(id, input?)` proxies to `tasks.run`.
+- `figranium.scrape(input)` proxies to `execution.scrape`.
+- `figranium.agent(input)` proxies to `execution.agent`.
+- `figranium.headful(input)` proxies to `execution.headful`.

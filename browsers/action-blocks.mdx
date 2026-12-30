@@ -1,0 +1,331 @@
+---
+title: "Action Blocks Reference for Figranium Browsers Automation"
+sidebarTitle: "Action Blocks"
+description: "Complete reference for Figranium Browsers action blocks. Browse navigation, interaction, logic, data, and advanced blocks to build deterministic browser automation flows."
+---
+
+import { FigraniumTask } from '/snippets/figranium-embed.jsx';
+
+In Agent mode, tasks are built from a sequence of actions. These actions are executed sequentially by the browser.
+
+<CardGroup cols={2}>
+  <Card title="Navigation & Interaction" icon="pointer" href="#basic-actions">
+    Click, type, scroll, hover, press keys, and navigate between pages.
+  </Card>
+
+  <Card title="Logic & Flow Control" icon="arrows-shuffle" href="#logic--flow-control">
+    Conditionals, loops, repeats, and error handling.
+  </Card>
+
+  <Card title="Data & Variables" icon="database" href="#data--variables">
+    Set variables, parse CSV, merge data, and extract content.
+  </Card>
+
+  <Card title="Advanced Actions" icon="code" href="#advanced-actions">
+    JavaScript execution, HTTP requests, CAPTCHA solving, and screenshots.
+  </Card>
+</CardGroup>
+
+## Basic Actions
+
+<AccordionGroup>
+  <Accordion title="Click" icon="click">
+    Interacts with a button, link, or other clickable item.
+
+    - **Selector**: The CSS selector of the target element (e.g., `#btn`, `.link`).
+    - **Click Type**: `single` (default), `double`, or `right`.
+    - **Wait**: Optional delay (in seconds) after clicking.
+  </Accordion>
+
+  <Accordion title="Check " icon="square-check">
+    Ensures a checkbox or radio control is selected. This is idempotent: an already-selected control is left unchanged.
+
+    - **Selector**: The checkbox or radio control to select.
+  </Accordion>
+
+  <Accordion title="Uncheck " icon="square">
+    Ensures a checkbox is cleared. The selector must target a compatible checkbox control.
+
+    - **Selector**: The checkbox to clear.
+  </Accordion>
+
+  <Accordion title="Drag and Drop " icon="arrows-left-right">
+    Drags the element matched by **Selector** onto the element matched by **Target Selector**. Choose each selector independently, including in headful selector picking.
+
+    - **Selector**: The draggable source element.
+    - **Target Selector**: The required drop target element.
+  </Accordion>
+
+  <Accordion title="Select" icon="list">
+    Selects an option in a native HTML `<select>` control.
+
+    - **Selector**: The native select element.
+    - **Value**: The option value to choose.
+  </Accordion>
+
+  <Accordion title="Reload " icon="rotate">
+    Reloads the current page and waits for the refreshed document to load.
+  </Accordion>
+
+  <Accordion title="Type" icon="keyboard">
+    Types text into an input field. Use this for filling out forms or search bars.
+
+    - **Selector**: The target input (e.g., `input[name="q"]`).
+    - **Value**: The text to type. Can include `{$variables}`.
+    - **Mode**: `Replace` (clears existing text) or `Append` (adds to end).
+  </Accordion>
+
+  <Accordion title="Wait" icon="clock">
+    Pauses execution for a fixed duration. Use this when you need a simple delay, though **Wait for Element** is often more reliable.
+
+    - **Value**: Duration in seconds (e.g., `2.5`).
+  </Accordion>
+
+  <Accordion title="Wait for Selector" icon="eye">
+    Waits until a specific element appears in the DOM. Use this to ensure the page has loaded the content you need before proceeding.
+
+    - **Selector**: The element to wait for.
+    - **Value**: Timeout in seconds (default: 30).
+  </Accordion>
+
+  <Accordion title="Press " icon="arrow-right">
+    Simulates a keyboard key press. Use this for navigation keys like `Enter`, `Tab`, or `Escape`.
+
+    - **Key**: The key name (e.g., `Enter`, `Tab`, `Escape`, `ArrowDown`).
+    - **Selector**: (Optional) Focus this element before pressing.
+  </Accordion>
+
+  <Accordion title="Scroll" icon="arrow-down">
+    Scrolls the page or a specific element. Use this to reveal content that loads on scroll (lazy loading).
+
+    - **Selector**: (Optional) The element to scroll. If empty, scrolls the window.
+    - **Value**: Pixels to scroll (e.g., `500`) or specific commands (`bottom`, `top`).
+  </Accordion>
+
+  <Accordion title="Hover" icon="hand-stop">
+    Moves the mouse cursor over an element. Use this to trigger dropdown menus or tooltips.
+
+    - **Selector**: The target element.
+  </Accordion>
+
+  <Accordion title="Navigate To" icon="navigation">
+    Redirects the browser to a new URL. Use this to start a flow or move to a different page.
+
+    - **Value**: The full URL (e.g., `https://example.com/login`).
+  </Accordion>
+</AccordionGroup>
+
+## Logic & Flow Control
+
+<AccordionGroup>
+  <Accordion title="If / else" icon="git-branch">
+    Conditional execution block. Use this to handle dynamic situations, like closing a popup only if it appears.
+
+    - **Condition**: A JavaScript expression (e.g., `exists('.error')`).
+    - **Selector**: (Structured mode) Target element.
+    - **Operator**: `equals`, `contains`, `exists`, etc.
+  </Accordion>
+
+  <Accordion title="While" icon="rotate">
+    Repeats a block of actions while a condition is true. Use this for pagination or waiting for a specific state change.
+
+    - **Condition**: Same as `if`.
+    - **Value**: (Optional) Max iterations to prevent infinite loops.
+  </Accordion>
+
+  <Accordion title="For Each" icon="list">
+    Iterates over a list of elements. Use this to scrape lists of items, like search results or product cards.
+
+    - **Selector**: The elements to iterate (e.g., `.product-item`).
+    - **Var Name**: Variable to store the current element index/data.
+  </Accordion>
+
+  <Accordion title="Repeat N" icon="repeat">
+    Repeats a block N times. Use this when you know exactly how many times an action needs to happen.
+
+    - **Value**: Number of repetitions.
+  </Accordion>
+</AccordionGroup>
+
+## Data & Variables
+
+<AccordionGroup>
+  <Accordion title="Set Variable " icon="edit">
+    Updates a runtime variable. Use this to store calculations or flags for later use.
+
+    - **Var Name**: The variable to update (e.g., `counter`).
+    - **Value**: The new value (can be a JS expression).
+  </Accordion>
+
+  <Accordion title="CSV " icon="file-type-csv">
+    Parses CSV formatted text into rows (an array of objects). Use this to extract data out of comma separated text for further processing.
+
+    - **Value**: The CSV text to parse. If left blank, it will attempt to use the output of the previous block (`block.output`).
+  </Accordion>
+
+  <Accordion title="Merge" icon="arrow-merge">
+    Merges multiple arrays, objects, or primitive values into a single output. Use this when you have collected data from different steps and need to combine them into one payload.
+
+    - **Value**: Comma-separated list of values or variables to merge (e.g., `items, extraItems, {$block.output}`).
+    - **Target Variable**: (Optional) The name of a new or existing variable to store the merged result (e.g., `allItems`).
+  </Accordion>
+
+  <Accordion title="Get Content" icon="align-box-center-stretch">
+    Extracts the text content of the current page or a specific element. Use this to capture visible text without writing a custom JavaScript block — for example, grabbing an article body, a table's contents, or the entire page text for downstream processing.
+
+    - **Selector**: (Optional) A CSS selector targeting the element to read. If empty, the full page text is returned.
+    - **Store In Variable**: (Optional) A variable name to store the extracted text for use in later blocks.
+
+    The action returns the `innerText` of the matched element (or `document.body` when no selector is provided). If the selector matches no element, the result is `null`.
+
+    **Example — store the main article text in a variable:**
+
+    After this block runs, `{$articleText}` contains the visible text of the `.article-body` element.
+
+    <FigraniumTask task={{"id":"docs-action-blocks-1","name":"Data & Variables","url":"https://example.com","mode":"agent","wait":0,"rotateUserAgents":false,"rotateProxies":false,"rotateViewport":false,"humanTyping":true,"stealth":{"allowTypos":false,"idleMovements":false,"overscroll":false,"deadClicks":false,"fatigue":false,"naturalTyping":false,"cursorGlide":false},"variables":{},"actions":[{"id":"block-1","type":"get_content","selector":".article-body","varName":"articleText"}]}} title="Figranium Browsers task preview: Data & Variables" height={320} />
+  </Accordion>
+</AccordionGroup>
+
+## Advanced Actions
+
+<AccordionGroup>
+  <Accordion title="JavaScript" icon="brand-javascript">
+    Executes custom JavaScript in the browser context. Use this for complex logic, data extraction, or interactions not supported by other blocks.
+
+    - **Value**: The JS code (e.g., `return document.title;`).
+    - **Output**: The return value is stored in `block.output` for subsequent steps.
+  </Accordion>
+
+  <Accordion title="Screenshot" icon="camera">
+    Takes a screenshot at the current state. Use this for debugging or keeping records of the task execution.
+
+    - **Value**: (Optional) Filename suffix.
+    - **Selector**: (Optional) Capture only this element.
+  </Accordion>
+
+  <Accordion title="Stop Task" icon="player-stop">
+    Immediately stops the task execution. Use this to end the task early based on a condition (e.g., login success).
+
+    - **Value**: Exit status (e.g., `success`, `failure`).
+  </Accordion>
+
+  <Accordion title="Wait for Downloads" icon="download">
+    Waits for file downloads to complete. Use this after clicking a download button to ensure the transfer finishes before the task continues.
+
+    - **Value**: Timeout in seconds.
+
+    Completed downloads are persisted in the task's selected [Cabinet](/browsers/file-downloads).
+  </Accordion>
+
+  <Accordion title="Upload " icon="upload">
+    Attaches the newest unuploaded item from a Cabinet to the current page. Use it for download-then-upload workflows without moving files outside Figranium Browsers.
+
+    - **Selector**: Target file input, file chooser trigger, or compatible drop target.
+    - **Cabinet ID**: (Optional) Cabinet to read from. If omitted, the task's Cabinet is used, then the default Cabinet.
+    - **Mark As Uploaded**: (Optional) Mark the item uploaded immediately after attaching it.
+
+    Upload supports ordinary files, ZIP archives, compatible folders, native file inputs, file choosers, and drop targets.
+  </Accordion>
+
+  <Accordion title="Finalize Uploads" icon="check">
+    Marks all Cabinet items attached during the current execution as uploaded.
+
+    Use this after the surrounding form submission or upload flow succeeds when you want consumption to happen later than the attachment itself.
+  </Accordion>
+
+  <Accordion title="On Error" icon="alert-triangle">
+    Defines a block of actions to run if an error occurs in the main flow. Use this to implement retry logic or graceful failures (try/catch).
+  </Accordion>
+
+  <Accordion title="HTTP Request " icon="http-get">
+    Makes a server-side HTTP request to any URL. Use this to call external APIs, send webhook notifications, or fetch data from REST endpoints — without leaving the task flow.
+
+    - **Method**: `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`.
+    - **URL**: The target endpoint. Supports `{$variables}` for dynamic URLs.
+    - **Headers**: (Optional) A JSON object of request headers (e.g., `{"Authorization": "Bearer {$token}"}`).
+    - **Body**: (Optional, shown for POST/PUT/PATCH/DELETE) The request payload, typically JSON.
+    - **Store Response In Variable**: (Optional) A variable name to store the parsed response for use in later blocks.
+
+    The request is executed on the server, not in the browser context. If the response body is valid JSON it is parsed automatically; otherwise it is stored as a plain string. Non-2xx responses throw an error that you can catch with an [On Error](/browsers/error-handling) block.
+
+    <Note>
+      Requests to private or internal network addresses are blocked unless the `ALLOW_PRIVATE_NETWORKS` environment variable is enabled. See [Security](/browsers/security) for details.
+    </Note>
+
+    **Example — fetch an API and store the result:**
+
+    <FigraniumTask task={{"id":"docs-action-blocks-2","name":"Advanced Actions","url":"https://example.com","mode":"agent","wait":0,"rotateUserAgents":false,"rotateProxies":false,"rotateViewport":false,"humanTyping":true,"stealth":{"allowTypos":false,"idleMovements":false,"overscroll":false,"deadClicks":false,"fatigue":false,"naturalTyping":false,"cursorGlide":false},"variables":{},"actions":[{"id":"block-1","type":"http_request","method":"GET","value":"https://api.example.com/products?page={$page}","headers":"{\"Authorization\": \"Bearer {$token}\"}","varName":"apiResponse"}]}} title="Figranium Browsers task preview: Advanced Actions" height={320} />
+
+    After this block runs, `{$apiResponse}` contains the parsed JSON response.
+  </Accordion>
+
+  <Accordion title="Start Task " icon="player-play">
+    Triggers another task to run from within the current task. Use this to create modular workflows by chaining tasks together.
+
+    - **Task**: The ID of the task to run.
+  </Accordion>
+
+  <Accordion title="Solve Captcha " icon="shield" id="solve-captcha">
+    Detects a CAPTCHA challenge on the current page and solves it through a configured YesCaptcha/AntiCaptcha-compatible endpoint (tried first when set) or the built-in active-browser local solver, then injects the token back into the page so the site's own callback fires. Use this when a specific step reaches a challenge you already know about — for example, right after submitting a login form.
+
+    Supported challenge types: reCAPTCHA v2, reCAPTCHA v3, hCaptcha, and Cloudflare Turnstile.
+
+    - **Captcha Type**: (Optional) One of `recaptcha_v2`, `recaptcha_v3`, `hcaptcha`, or `turnstile`. If empty, the type is auto-detected from the page.
+    - **Selector**: (Optional) A CSS selector scoping the search to a specific container (for example, the widget's iframe wrapper). If empty, the whole page is scanned.
+    - **Store In Variable**: (Optional) A variable name to store solve metadata (`{ success, challenge, duration, provider, model?, device?, attempts }`).
+    - **Timeout**: (Optional) Terminal deadline in milliseconds. Defaults to `120000`. Image challenges usually take over a minute. Provider errors are returned immediately rather than being reported as timeouts.
+
+    The block runs in Agent mode only. Local image solving requires at least 2 GiB effective cgroup memory since the model runs in-process; lower-memory hosts can still use a configured remote endpoint. Set `SKIP_LOCAL_CAPTCHA_MODEL=true` to disable the local route entirely.
+
+    **Example — solve a reCAPTCHA v2 widget and store the result:**
+
+    <FigraniumTask task={{"id":"docs-action-blocks-3","name":"Advanced Actions","url":"https://example.com","mode":"agent","wait":0,"rotateUserAgents":false,"rotateProxies":false,"rotateViewport":false,"humanTyping":true,"stealth":{"allowTypos":false,"idleMovements":false,"overscroll":false,"deadClicks":false,"fatigue":false,"naturalTyping":false,"cursorGlide":false},"variables":{},"actions":[{"id":"block-1","type":"solve_captcha","captchaType":"recaptcha_v2","selector":"#recaptcha-container","varName":"captchaResult","timeout":120000}]}} title="Figranium Browsers task preview: Advanced Actions" height={320} />
+
+    For tasks that hit CAPTCHAs at unpredictable points, you can turn on the task-level **Auto-Solve Captchas** setting instead of scattering Solve Captcha blocks through the flow. It runs the same detection pass after the initial task navigation and after every Navigate, Click, and Type, and no-ops when no challenge is present. See [CAPTCHA Solving](/browsers/captcha-solving) for the full setup, environment variables, and the auto-solve toggle.
+  </Accordion>
+
+  <Accordion title="Wait for Captcha" icon="clock" id="wait-captcha">
+    Pauses the task until a CAPTCHA control on the page is initialized, visible, enabled, pointer-receivable, and stable. The block does not click or solve the challenge. Use it to gate later steps on the widget being ready — for example, before handing the page to your own solving logic, or to confirm that a challenge rendered at all.
+
+    Supported challenge types: reCAPTCHA v2, reCAPTCHA v3, hCaptcha, and Cloudflare Turnstile.
+
+    - **Captcha Type**: (Optional) One of `recaptcha_v2`, `recaptcha_v3`, `hcaptcha`, or `turnstile`. If empty, the block waits for the first ready challenge of any supported type.
+    - **Container Selector**: (Optional) A CSS selector scoping the search to a specific container. If empty, the whole page is scanned.
+    - **Timeout**: (Optional) Deadline in milliseconds. Defaults to `120000`. If no ready challenge appears before the deadline, the block errors with `wait_captcha: no ready CAPTCHA found within <timeout>ms`, which an [On Error](/browsers/error-handling) block can catch.
+    - **Store Result In Variable**: (Optional) A variable name to store `{ ready, challenge, duration, siteKey? }`.
+
+    **Example — wait for a Turnstile widget scoped to its container:**
+
+    <FigraniumTask task={{"id":"docs-action-blocks-4","name":"Advanced Actions","url":"https://example.com","mode":"agent","wait":0,"rotateUserAgents":false,"rotateProxies":false,"rotateViewport":false,"humanTyping":true,"stealth":{"allowTypos":false,"idleMovements":false,"overscroll":false,"deadClicks":false,"fatigue":false,"naturalTyping":false,"cursorGlide":false},"variables":{},"actions":[{"id":"block-1","type":"wait_captcha","captchaType":"turnstile","selector":"#turnstile-container","varName":"captchaReady","timeout":30000}]}} title="Figranium Browsers task preview: Advanced Actions" height={320} />
+
+    See [CAPTCHA Solving](/browsers/captcha-solving#wait-for-captcha) for the readiness checks and return value details.
+  </Accordion>
+
+  <Accordion title="Do Nothing " icon="ban">
+    Performs no operation and moves to the next block. Use this as a placeholder while drafting a task, or as the body of an If or On Error branch when you explicitly want the branch to fall through without side effects.
+
+    The block takes no configuration. It logs `Do nothing` and completes successfully. The aliases `noop` and `pass` behave the same way.
+
+    **Example — placeholder inside an `if` branch:**
+
+    <FigraniumTask task={{"id":"docs-action-blocks-5","name":"Advanced Actions","url":"https://example.com","mode":"agent","wait":0,"rotateUserAgents":false,"rotateProxies":false,"rotateViewport":false,"humanTyping":true,"stealth":{"allowTypos":false,"idleMovements":false,"overscroll":false,"deadClicks":false,"fatigue":false,"naturalTyping":false,"cursorGlide":false},"variables":{},"actions":[{"id":"block-1","type":"do_nothing"}]}} title="Figranium Browsers task preview: Advanced Actions" height={320} />
+  </Accordion>
+</AccordionGroup>
+
+<CardGroup cols={2}>
+  <Card title="Selectors" icon="target" href="/browsers/selectors">
+    Learn how to target elements with CSS, XPath, and Playwright extensions.
+  </Card>
+
+  <Card title="Variables" icon="edit" href="/browsers/variables">
+    Define dynamic parameters and reuse values across blocks.
+  </Card>
+
+  <Card title="Control Flow" icon="arrows-shuffle" href="/browsers/control-flow">
+    Build conditionals, loops, and error handling into your tasks.
+  </Card>
+
+  <Card title="Data Extraction" icon="database" href="/browsers/data-extraction">
+    Capture and structure page data for export and downstream use.
+  </Card>
+</CardGroup>

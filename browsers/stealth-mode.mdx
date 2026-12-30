@@ -1,0 +1,80 @@
+---
+title: "Stealth & Anti-Detection"
+sidebarTitle: "Stealth Mode"
+description: "Learn about Figranium Browsers' stealth flags, browser fingerprinting, Playwright stealth stack, and cookie-consent auto-dismissal."
+---
+
+Figranium Browsers is designed to bypass modern bot detection systems by mimicking human behavior and masking automation fingerprints.
+
+## Stealth Flags
+
+When creating an **Agent** task, you can configure the following stealth settings in the **Advanced** panel:
+
+| **Flag** | **Description** |
+| :-- | :-- |
+| **Natural Typing** | Simulates human-like keystroke delays and variances. |
+| **Cursor Glide** | Moves the mouse smoothly to targets instead of teleporting instantly. |
+| **Allow Typos** | Occasionally makes (and corrects) typing errors to appear more human. |
+| **Idle Movements** | Simulates random mouse movements and scrolls during wait periods. |
+| **Fatigue** | Gradually slows down interactions over long sessions to mimic user tiredness. |
+| **Dead Clicks** | Performs occasional clicks on non-interactive areas of the page. |
+| **Random Clicks** | Introduces slight randomization in click coordinates around the target element. |
+| **Overscroll** | Slightly over-scrolls past target elements before correcting. |
+
+## Browser Fingerprinting
+
+Beyond behavioral simulation, Browsers implements several technical anti-detection measures:
+
+<CardGroup cols={2}>
+  <Card title="User Agent Rotation" icon="brand-chrome">
+    Automatically switch between common browser user-agent strings (currently based on Chrome v143).
+  </Card>
+
+  <Card title="Viewport Randomization" icon="arrows-random">
+    Vary the browser window size slightly for each execution.
+  </Card>
+
+  <Card title="Stealth Plugin" icon="shield">
+    Integrates `puppeteer-extra-plugin-stealth` to hide Playwright/Chromium-specific properties (e.g., `navigator.webdriver`).
+  </Card>
+
+  <Card title="Proxy Support" icon="network">
+    Easily route traffic through residential or mobile proxies to mask your IP address.
+  </Card>
+
+  <Card title="DNS-over-HTTPS" icon="lock">
+    When no proxy is configured, DNS queries are routed through Cloudflare's encrypted DoH resolver, preventing DNS-based tracking and leaks.
+  </Card>
+
+  <Card title="WebRTC Leak Prevention" icon="database-leak">
+    WebRTC is configured to disallow non-proxied UDP connections, preventing IP address leaks through WebRTC channels.
+  </Card>
+</CardGroup>
+
+## Browser Engine
+
+Browsers uses Playwright Chromium with `playwright-extra` and `puppeteer-extra-plugin-stealth` for browser automation. The optional CloakBrowser engine was removed in Browsers v0.23.0; `USE_CLOAK_ENGINE` and `CLOAKBROWSER_LICENSE_KEY` are no longer supported. See the [v0.23.0 release notes](/browsers/changelog/overview#figranium-v0-23-0).
+
+## Cookie-Consent Auto-Dismissal
+
+Every Agent-mode page automatically clicks through common cookie-consent banners so your task can interact with the real page immediately, without you having to author a Click block for every consent dialog you might hit.
+
+Browsers injects the community-maintained [`idcac-playwright`](https://www.npmjs.com/package/idcac-playwright) ruleset (a Playwright port of the "I don't care about cookies" browser extension) into every page in the Agent browser context. The script runs on the page's `domcontentloaded` event and looks for known consent-banner selectors from OneTrust, Cookiebot, TrustArc, Quantcast, and hundreds of other providers. When it finds one, it clicks the **reject** or **close** button — never **accept** — and lets your task continue.
+
+- **Scope**: Agent mode only. Headful and Scrape modes do not dismiss consent banners (Headful is for human interaction; Scrape doesn't render banners at all because there is no browser).
+- **Protocols**: Applies to `http://` and `https://` pages. `file://` and `data:` URLs are skipped by the underlying ruleset.
+- **Timing**: The click happens after the DOM is parsed but before your first action block runs against the page, so subsequent selectors don't need to account for the banner overlay.
+- **Failure mode**: If no matching banner is present, or the ruleset can't identify a reject button, the script no-ops silently and your task runs as usual. You can still add an explicit `Click` block if a site's banner isn't covered.
+
+There is no configuration flag for this feature — it is always on in Agent mode. If a site's consent dialog is not being dismissed, capture the banner's HTML from the headful browser and file an issue with the selector so it can be added upstream.
+
+<Warning>
+  Stealth features are intended for legitimate automation and testing. Always respect the target site's Terms of Service and robots.txt. Aggressive scraping may result in IP bans or legal action regardless of evasion techniques used.
+</Warning>
+
+## Best Practices
+
+1. **Enable Human Typing**: Always use this for login forms and search bars.
+2. **Vary Wait Times**: Use the `wait` action with small random variations instead of fixed durations.
+3. **Use Residential Proxies**: Essential for scraping sites with aggressive IP-based blocking.
+4. **Rotate User Agents**: Keep your automation from appearing as a single, static device.

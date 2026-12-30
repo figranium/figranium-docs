@@ -1,0 +1,118 @@
+---
+title: "CapturesResource: Recordings and Screenshots"
+sidebarTitle: "Captures"
+description: "List recordings and screenshots, filter by execution, and remove captures with the Figranium Browsers SDK."
+---
+
+The `captures` resource lists recordings and screenshots from task executions and supports capture cleanup. Cookie storage is managed separately through named cookie states.
+
+```swift main.swift
+import Figranium
+
+let client = Figranium(apiKey: ProcessInfo.processInfo.environment["FIGRANIUM_API_KEY"])
+```
+
+<Note>
+  Current SDK source exposes `cookieStates` to manage named cookie/storage states with an authenticated workspace session. Legacy SDK methods for global cookie list/delete/clear are not part of the current Captures resource. Their old HTTP routes return 410 on Browsers 1.0/Edge. See [named cookie state migration](/browsers/session-state#browsers-10-named-cookie-states). Capture list and screenshot operations continue to work; use a session for capture deletion/clear operations as required by the self-hosted API.
+</Note>
+
+## Methods
+
+<AccordionGroup>
+  <Accordion title="`list`">
+    Returns all captures, including recordings and screenshots. Optionally filter by `runID`.
+
+    - **HTTP endpoint:** `GET /api/data/captures` (with `runId` query parameter when set)
+    - **Signature:** `captures.list(runID: String? = nil, options: RequestOptions = .init()) async throws -> [Capture]`
+
+    ```swift list_captures.swift
+    let captures = try await client.captures.list(runID: "run_abc123")
+    
+    for capture in captures {
+        print("\(capture.type): \(capture.name) (\(capture.size) bytes)")
+    }
+    ```
+
+    Each capture entry contains `name`, `url`, `size`, `modified`, and `type` (`"recording"` or `"screenshot"`).
+  </Accordion>
+
+  <Accordion title="`screenshots`">
+    Returns only screenshot captures, omitting recordings.
+
+    - **HTTP endpoint:** `GET /api/data/screenshots`
+    - **Signature:** `captures.screenshots(options: RequestOptions = .init()) async throws -> [Capture]`
+
+    ```swift list_screenshots.swift
+    let screenshots = try await client.captures.screenshots()
+    
+    for shot in screenshots {
+        print("\(shot.name): \(shot.url)")
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="`delete`">
+    Delete a single capture by its name.
+
+    - **HTTP endpoint:** `DELETE /api/data/captures/{name}`
+    - **Signature:** `captures.delete(_ name: String, options: RequestOptions = .init()) async throws -> JSONObject`
+
+    ```swift delete_capture.swift
+    let result = try await client.captures.delete("run_abc123_recording.webm")
+    ```
+  </Accordion>
+
+  <Accordion title="`clear`">
+    Delete all screenshots at once.
+
+    - **HTTP endpoint:** `POST /api/data/clear-screenshots`
+    - **Signature:** `captures.clear(options: RequestOptions = .init()) async throws -> JSONObject`
+
+    ```swift clear_screenshots.swift
+    let result = try await client.captures.clear()
+    ```
+  </Accordion>
+
+</AccordionGroup>
+
+## Cookie state administration
+
+To inspect, rename, update or delete a named state, use the `cookieStates` resource with an authenticated workspace session and an explicit state ID. Do not send browser cookie values to logs. See [Session State & TTL](/browsers/session-state#browsers-10-named-cookie-states) for migration from the removed global methods.
+
+## Model
+
+### `Capture`
+
+```swift
+public struct Capture: Codable, Sendable {
+    public var name: String
+    public var url: String
+    public var size: Int
+    public var modified: Double
+    public var type: String
+}
+```
+
+## Related resources
+
+<CardGroup cols={2}>
+  <Card title="Request options" icon="adjustments" href="/browsers/sdk/swift/request-options">
+    Pass custom headers and per-request timeouts.
+  </Card>
+
+  <Card title="Errors" icon="alert-triangle" href="/browsers/sdk/swift/errors">
+    Handle FigraniumError responses.
+  </Card>
+
+  <Card title="Executions" icon="bolt" href="/browsers/sdk/swift/resources/executions">
+    Start runs that produce captures.
+  </Card>
+
+  <Card title="Captures and storage" icon="device-floppy" href="/browsers/captures-and-storage">
+    Learn how Figranium Browsers stores recordings and screenshots.
+  </Card>
+
+  <Card title="Session state" icon="cookie" href="/browsers/session-state">
+    Understand how cookies and session state work in Figranium Browsers.
+  </Card>
+</CardGroup>

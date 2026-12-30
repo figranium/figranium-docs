@@ -2,7 +2,7 @@
   "version": 1,
   "screenshots": [
     {
-      "file": "action-blocks.mdx",
+      "file": "browsers/action-blocks.mdx",
       "filename": "action-blocks-task-1.png",
       "start": 7844,
       "end": 8392,
@@ -39,7 +39,7 @@
       }
     },
     {
-      "file": "action-blocks.mdx",
+      "file": "browsers/action-blocks.mdx",
       "filename": "action-blocks-task-2.png",
       "start": 12283,
       "end": 12929,
@@ -78,7 +78,7 @@
       }
     },
     {
-      "file": "action-blocks.mdx",
+      "file": "browsers/action-blocks.mdx",
       "filename": "action-blocks-task-3.png",
       "start": 14897,
       "end": 15502,
@@ -117,7 +117,7 @@
       }
     },
     {
-      "file": "action-blocks.mdx",
+      "file": "browsers/action-blocks.mdx",
       "filename": "action-blocks-task-4.png",
       "start": 17256,
       "end": 17855,
@@ -156,7 +156,7 @@
       }
     },
     {
-      "file": "action-blocks.mdx",
+      "file": "browsers/action-blocks.mdx",
       "filename": "action-blocks-task-5.png",
       "start": 18467,
       "end": 18963,
@@ -191,7 +191,7 @@
       }
     },
     {
-      "file": "captcha-solving.mdx",
+      "file": "browsers/captcha-solving.mdx",
       "filename": "captcha-solving-task-1.png",
       "start": 3208,
       "end": 3809,
@@ -230,7 +230,7 @@
       }
     },
     {
-      "file": "captcha-solving.mdx",
+      "file": "browsers/captcha-solving.mdx",
       "filename": "captcha-solving-task-2.png",
       "start": 4367,
       "end": 5114,
@@ -282,7 +282,7 @@
       }
     },
     {
-      "file": "captcha-solving.mdx",
+      "file": "browsers/captcha-solving.mdx",
       "filename": "captcha-solving-task-3.png",
       "start": 5770,
       "end": 6371,
@@ -321,7 +321,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-1.png",
       "start": 663,
       "end": 1279,
@@ -365,7 +365,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-2.png",
       "start": 3789,
       "end": 4566,
@@ -417,7 +417,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-3.png",
       "start": 4629,
       "end": 5403,
@@ -469,7 +469,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-4.png",
       "start": 5525,
       "end": 6540,
@@ -545,7 +545,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-5.png",
       "start": 6652,
       "end": 7507,
@@ -609,7 +609,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-6.png",
       "start": 7682,
       "end": 8221,
@@ -649,7 +649,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-7.png",
       "start": 8501,
       "end": 9334,
@@ -709,7 +709,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-8.png",
       "start": 9418,
       "end": 10222,
@@ -771,7 +771,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-9.png",
       "start": 10400,
       "end": 10937,
@@ -811,7 +811,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-10.png",
       "start": 11378,
       "end": 11982,
@@ -855,7 +855,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-11.png",
       "start": 12035,
       "end": 12665,
@@ -900,7 +900,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-12.png",
       "start": 12812,
       "end": 13334,
@@ -940,7 +940,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-13.png",
       "start": 13461,
       "end": 14086,
@@ -990,7 +990,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-14.png",
       "start": 14343,
       "end": 14885,
@@ -1029,7 +1029,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-15.png",
       "start": 14924,
       "end": 15731,
@@ -1092,7 +1092,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-16.png",
       "start": 15798,
       "end": 16415,
@@ -1137,7 +1137,7 @@
       }
     },
     {
-      "file": "control-flow.mdx",
+      "file": "browsers/control-flow.mdx",
       "filename": "control-flow-task-17.png",
       "start": 16719,
       "end": 17260,
@@ -1178,7 +1178,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-1.png",
       "start": 1442,
       "end": 1971,
@@ -1217,7 +1217,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-2.png",
       "start": 2341,
       "end": 2946,
@@ -1262,7 +1262,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-3.png",
       "start": 3083,
       "end": 3768,
@@ -1311,7 +1311,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-4.png",
       "start": 3906,
       "end": 4545,
@@ -1360,7 +1360,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-5.png",
       "start": 4722,
       "end": 5734,
@@ -1442,7 +1442,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-6.png",
       "start": 5863,
       "end": 6881,
@@ -1521,7 +1521,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-7.png",
       "start": 7056,
       "end": 7903,
@@ -1586,7 +1586,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-8.png",
       "start": 8047,
       "end": 9032,
@@ -1655,7 +1655,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-9.png",
       "start": 9351,
       "end": 9961,
@@ -1698,7 +1698,7 @@
       }
     },
     {
-      "file": "error-handling.mdx",
+      "file": "browsers/error-handling.mdx",
       "filename": "error-handling-task-10.png",
       "start": 10215,
       "end": 10997,
@@ -1752,7 +1752,7 @@
       }
     },
     {
-      "file": "javascript-execution.mdx",
+      "file": "browsers/javascript-execution.mdx",
       "filename": "javascript-execution-task-1.png",
       "start": 3827,
       "end": 4647,
@@ -1802,7 +1802,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-1.png",
       "start": 1269,
       "end": 1806,
@@ -1838,7 +1838,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-2.png",
       "start": 2363,
       "end": 3029,
@@ -1888,7 +1888,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-3.png",
       "start": 3226,
       "end": 3882,
@@ -1934,7 +1934,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-4.png",
       "start": 4110,
       "end": 4650,
@@ -1971,7 +1971,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-5.png",
       "start": 4835,
       "end": 5520,
@@ -2017,7 +2017,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-6.png",
       "start": 5625,
       "end": 6452,
@@ -2077,7 +2077,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-7.png",
       "start": 6570,
       "end": 7177,
@@ -2121,7 +2121,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-8.png",
       "start": 7310,
       "end": 7987,
@@ -2162,7 +2162,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-9.png",
       "start": 8252,
       "end": 8904,
@@ -2212,7 +2212,7 @@
       }
     },
     {
-      "file": "modular-workflows.mdx",
+      "file": "browsers/modular-workflows.mdx",
       "filename": "modular-workflows-task-10.png",
       "start": 9790,
       "end": 10317,
@@ -2248,7 +2248,7 @@
       }
     },
     {
-      "file": "page-translation.mdx",
+      "file": "browsers/page-translation.mdx",
       "filename": "page-translation-task-1.png",
       "start": 570,
       "end": 1095,
@@ -2282,7 +2282,7 @@
       }
     },
     {
-      "file": "page-translation.mdx",
+      "file": "browsers/page-translation.mdx",
       "filename": "page-translation-task-2.png",
       "start": 2109,
       "end": 2650,
@@ -2316,7 +2316,7 @@
       }
     },
     {
-      "file": "performance.mdx",
+      "file": "browsers/performance.mdx",
       "filename": "performance-task-1.png",
       "start": 955,
       "end": 1527,
@@ -2357,7 +2357,7 @@
       }
     },
     {
-      "file": "performance.mdx",
+      "file": "browsers/performance.mdx",
       "filename": "performance-task-2.png",
       "start": 1569,
       "end": 2165,
@@ -2398,7 +2398,7 @@
       }
     },
     {
-      "file": "performance.mdx",
+      "file": "browsers/performance.mdx",
       "filename": "performance-task-3.png",
       "start": 3805,
       "end": 4430,
@@ -2443,7 +2443,7 @@
       }
     },
     {
-      "file": "performance.mdx",
+      "file": "browsers/performance.mdx",
       "filename": "performance-task-4.png",
       "start": 5377,
       "end": 6194,

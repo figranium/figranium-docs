@@ -1,0 +1,284 @@
+---
+title: "Session State & TTL"
+sidebarTitle: "Session State"
+description: "Understand Figranium Browsers dashboard sessions, browser cookies, stateless execution, named session snapshots, and headful cookie sync. Configure session persistence and security."
+---
+
+Figranium Browsers manages two distinct types of session state: **dashboard sessions** (your login to the Browsers UI) and **browser sessions** (the cookies and storage used by your automation tasks). Each has its own lifetime and storage mechanism.
+
+---
+
+## Dashboard Sessions
+
+When you log in to the Browsers dashboard, a server-side session is created and stored in `data/sessions/`.
+
+### Session Lifetime (TTL)
+
+| Property | Value |
+| :-- | :-- |
+| **Session TTL** | **7 days** of inactivity |
+| **Rolling TTL** | Yes — every request resets the 7-day countdown |
+| **Session reaping** | Every 1 hour (expired session files are deleted) |
+
+Sessions are **rolling**: the 7-day TTL resets on every authenticated request. A session only expires if you are completely inactive for 7 consecutive days.
+
+These values come from `src/server/constants.js`:
+
+```js
+SESSION_TTL_SECONDS = 7 * 24 * 60 * 60  // 604,800 seconds
+```
+
+And are applied in the session store setup in `server.js`:
+
+```js
+const sessionStore = new FileStore({
+    path: SESSIONS_DIR,
+    ttl: SESSION_TTL_SECONDS,   // 7 days
+    reapInterval: 3600,         // clean up expired files every hour
+});
+
+app.use(session({
+    store: sessionStore,
+    rolling: true,              // reset TTL on every request
+    cookie: {
+        maxAge: SESSION_TTL_SECONDS * 1000,
+        sameSite: 'strict',
+        secure: SESSION_COOKIE_SECURE,
+    },
+}));
+```
+
+### Session Secret and Persistence Across Restarts
+
+The session secret is used to sign session cookies. If it changes, all existing sessions are immediately invalidated.
+
+By default, Browsers:
+
+1. Reads the secret from `SESSION_SECRET` in your `.env` file.
+2. Falls back to reading from `data/session_secret.txt` (auto-generated on first run and persisted there).
+3. Generates a new random secret if neither exists.
+
+**For persistent sessions across server restarts**, set a static secret in `.env`:
+
+```env
+SESSION_SECRET=your-long-random-secret-here
+```
+
+Without this, restarting the server may generate a new secret and log out all users.
+
+### Cookie Security
+
+| Setting | Env Variable | Default | Notes |
+| :-- | :-- | :-- | :-- |
+| HTTPS-only cookie | `SESSION_COOKIE_SECURE` | `false` | Set `true` when running behind HTTPS |
+| SameSite policy | _(fixed)_ | `strict` | Protects against CSRF |
+
+Set `SESSION_COOKIE_SECURE=true` in your `.env` when Browsers is served over HTTPS. If this is `true` but you access via plain HTTP, the browser will reject the cookie and you will appear logged out immediately.
+
+---
+
+## Browsers 1.0 named cookie states
+
+On current Edge builds and the upcoming Browsers 1.0 release, browser state is managed by the Vault and attached to tasks using `cookieStateId`. When omitted, a new task uses `cookies_default`; an explicit `null` runs in a fresh, unsaved cookie context. Older `statelessExecution` values are migrated to the new representation. Existing shared browser state is migrated into Default rather than silently discarded.
+
+The following self-hosted endpoints require an authenticated dashboard session, not a scoped API key. For mutations, use a same-origin request from the dashboard session. Select the exact state ID first; never implicitly clear another state's storage.
+
+| Operation | 1.0 endpoint |
+| :-- | :-- |
+| List named states | `GET /api/cookie-states` |
+| Read one state (including cookies and origins) | `GET /api/cookie-states/:id` |
+| Create a new empty state | `POST /api/cookie-states` with `{ "name": "My state" }` |
+| Replace one state's storage | `PATCH /api/cookie-states/:id` with `{ "state": { "cookies": [], "origins": [] } }` to reset that selected state |
+| Delete a non-default named state | `DELETE /api/cookie-states/:id` |
+
+To remove only one cookie, read the selected state, filter its `state.cookies` by the exact name/domain/path, then PATCH the remaining cookies **and the unchanged `state.origins`**. To clear only cookies but preserve origin storage, send an empty cookies array and the unchanged origins. The Default state cannot be deleted. Cookie values may contain sensitive login credentials; do not publish or log them.
+
+The legacy global `/api/cookies`, `/api/cookies/delete`, `/api/clear-cookies` and equivalent `/api/data/...` routes return HTTP 410 with a migration message on 1.0. Earlier SDK releases may still expose helpers for those routes; use the Vault or the authenticated named-state API instead. The older browser profile and session-snapshot documentation below is retained for reference on earlier installations.
+
+Agent and headful browser contexts restore browser storage snapshots; plain HTTP scraping uses cookies rather than a JavaScript browser context.
+
+### Legacy session IDs in 1.0
+
+Existing Agent Tasks using a legacy `sessionId` with Default continue to read and write their own snapshot. A non-default named Vault state takes precedence over a legacy session ID; No State takes precedence over both. Named and legacy storage are never combined or written back to one another. For new integrations, use named Vault states.
+
+The following sections describe pre-1.0 profile and session behavior and are provided for migration reference.
+
+## Browser Session State (Cookies & Storage) — legacy behavior
+
+Browser session state refers to the cookies, local storage, and other browser data accumulated during task automation. This is separate from the dashboard login session.
+
+<Tabs>
+  <Tab title="Persistent Mode (Default)">
+    Each execution mode maintains its own isolated browser profile directory on disk:
+
+    | Execution Mode | Profile Directory |
+    | :-- | :-- |
+    | Agent | `data/browser-profile` |
+    | Scrape | `data/browser-profile-scrape` |
+    | Headful/VNC | `data/browser-profile-headful` |
+
+    Cookies in these profiles have **no platform-imposed TTL** — they persist indefinitely unless:
+
+    - The cookie's own `Expires` / `Max-Age` attribute causes it to expire.
+    - You clear cookies with `POST /api/data/clear-cookies`.
+    - You click **Clear all** under **Settings \> Advanced \> Maintenance** to wipe all workspace data, including browser profiles.
+  </Tab>
+  <Tab title="Stateless Mode">
+    When `statelessExecution: true` is set on a task, Browsers launches an ephemeral in-memory browser context. No profile directory is read from or written to. All cookies and storage generated during the run are **discarded immediately** when the task completes.
+
+    See [Stateless Execution](/browsers/stateless-execution) for full details.
+  </Tab>
+  <Tab title="Named Session Snapshots (`sessionId`)">
+    For workflows that need multiple isolated logged-in identities on the same target — for example, one automation per customer account, or a shared account per team — pass a `sessionId` on the run. Browsers stores that run's cookies and local storage in a dedicated snapshot file, keyed by name, and reloads it on every subsequent run that passes the same `sessionId`.
+
+    Snapshots are written to:
+
+    ```text
+    data/sessions/<sessionId>.json
+    ```
+
+    **How it works:**
+
+    1. On task start, if `sessionId` is provided and a snapshot file exists, Browsers loads it into the browser context as the initial `storageState` (cookies \+ localStorage).
+    2. The task runs against that pre-loaded state — logged-in sessions from earlier runs with the same `sessionId` are already available.
+    3. On successful completion, the browser's current storage state is written back to the same snapshot file, so any new cookies or refreshed tokens are captured for next time.
+
+    **Naming rules**: `sessionId` is sanitized to `[a-zA-Z0-9_-]` before use. Any other characters are stripped. If the sanitized name is empty, no snapshot is loaded or saved. Keep names short and predictable — for example `acct-alice`, `acct-bob`, `tenant_42`.
+
+    **When to use it vs. the default profile directory:**
+
+    | Situation | Use |
+    | :-- | :-- |
+    | A single logged-in identity per execution mode | Default profile directory (nothing to configure) |
+    | Multiple accounts on the same site, one per run | `sessionId` per account |
+    | Per-tenant or per-customer automations | `sessionId` per tenant |
+    | Fresh browser every time | `statelessExecution: true` |
+
+    **Example — trigger a task with a specific session identity:**
+
+    ```bash
+    curl -X POST http://localhost:11345/api/tasks/task_1/api \
+      -H "Content-Type: application/json" \
+      -H "x-api-key: your_key" \
+      -d '{
+        "variables": { "search": "widgets" },
+        "sessionId": "acct-alice"
+      }'
+    ```
+
+    The first run signs Alice in and saves her cookies to `data/sessions/acct-alice.json`. Every future run that passes `"sessionId": "acct-alice"` starts already signed in as Alice. Passing `"sessionId": "acct-bob"` on the next run instead starts a completely separate session under Bob's cookies.
+
+    <Note>
+      `sessionId` snapshots are independent of the persistent profile directories (`data/browser-profile*`). They are also independent of the headful cookie sync — a `sessionId`-driven run does not read from or write to `data/headful-storage-state.json`. If you set both `sessionId` and `statelessExecution: true`, the snapshot is still not persisted (stateless wins).
+    </Note>
+  </Tab>
+</Tabs>
+
+---
+
+## Headful-to-Agent/Scrape Cookie Sync — legacy behavior
+
+Cookies accumulated during a **headful (VNC) browser session** are shared with agent and scrape runs automatically. This is done via a JSON snapshot file:
+
+```text
+data/headful-storage-state.json
+```
+
+### Sync Interval
+
+| Event | Action |
+| :-- | :-- |
+| Every **30 seconds** during an active headful session | Cookies written to `headful-storage-state.json` |
+| On headful **session close** | Final write before shutdown |
+| Agent / scrape **task startup** | Reads and injects cookies from `headful-storage-state.json` |
+
+The 30-second interval is set in `headful.js`:
+
+```js
+const syncInterval = setInterval(() => {
+    saveHeadfulStorageState(activeSession.context).catch(() => {});
+}, 30000);
+```
+
+### Expired Cookie Filtering
+
+Before writing or injecting cookies, Browsers filters out expired ones:
+
+```js
+const now = Date.now() / 1000;
+const validCookies = cookies.filter(
+    c => !c.expires || c.expires === -1 || c.expires > now
+);
+```
+
+Only non-expired cookies are saved to the snapshot or injected into new contexts. This prevents stale authentication tokens from being replayed.
+
+**Note**: Cookie sync is skipped entirely for stateless runs — the sync interval is not started when `statelessExecution` is `true`.
+
+---
+
+## Internal Cache TTLs
+
+For performance, Browsers caches frequently-read data in memory with short TTLs:
+
+| Cache | TTL | What It Covers |
+| :-- | :-- | :-- |
+| Storage cache | **5 seconds** | Users, tasks, API keys read from disk/DB |
+| Allowed IPs cache | **5 seconds** | Contents of `data/allowed_ips.json` |
+
+These are internal implementation details (`src/server/constants.js`):
+
+```js
+STORAGE_CACHE_TTL = 5000        // 5 seconds
+ALLOWED_IPS_TTL_MS = 5000       // 5 seconds
+```
+
+Changes to allowed IPs or tasks take effect within 5 seconds without a server restart.
+
+---
+
+## Rate Limit Windows
+
+Authentication and data API endpoints have separate rate-limit windows:
+
+| Endpoint Type | Env Variable | Default |
+| :-- | :-- | :-- |
+| Login attempts | `AUTH_RATE_LIMIT_MAX` | 10 per 15 min |
+| Data API requests (1.0) | `DATA_RATE_LIMIT_MAX` | 100 per minute |
+
+---
+
+## Cookie Migration (v0.9.6 and Earlier)
+
+Browsers previously stored cookies in a single `storage_state.json` file. As of v0.10.0, cookies are stored in persistent browser profile directories. On first startup after upgrading, Browsers automatically:
+
+1. Reads cookies from the old `storage_state.json`.
+2. Filters out any expired cookies.
+3. Injects the valid cookies into all three profile directories.
+4. On 1.0, archives the original bytes only after all destination profiles migrate successfully; malformed or partially migrated originals are retained.
+
+No manual action is required. If migration fails partway through, the file is retained so the next startup can retry.
+
+---
+
+## Clearing Session Data — legacy global routes
+
+The first three actions below apply only to earlier server versions; in 1.0, use [named cookie states](#browsers-10-named-cookie-states) and explicitly select the state to update. Dashboard-session invalidation and execution-log management are separate operations.
+
+| Action | How |
+| :-- | :-- |
+| Clear all browser cookies | `POST /api/data/clear-cookies` |
+| List stored cookies | `GET /api/data/cookies` |
+| Delete an individual cookie | `POST /api/data/cookies/delete` |
+| Invalidate dashboard sessions | Restart server with a new `SESSION_SECRET` |
+| Clear execution logs | **Settings \> Advanced \> Clear execution history** (up to `MAX_EXECUTIONS` entries retained) |
+
+<CardGroup cols={2}>
+  <Card title="Stateless Execution" icon="bolt" href="/browsers/stateless-execution">
+    Run tasks in a clean browser context with no saved cookies.
+  </Card>
+
+  <Card title="Security" icon="shield" href="/browsers/security">
+    Session secrets, cookie security, and access control settings.
+  </Card>
+</CardGroup>

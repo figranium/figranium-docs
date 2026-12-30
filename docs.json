@@ -59,97 +59,97 @@
                 "group": "Introduction",
                 "icon": "info-circle",
                 "pages": [
-                  "overview",
-                  "why-figranium",
-                  "architecture",
-                  "pronunciation"
+                  "browsers/overview",
+                  "browsers/why-figranium",
+                  "browsers/architecture",
+                  "browsers/pronunciation"
                 ]
               },
               {
                 "group": "Get Started",
                 "icon": "brand-docker",
                 "pages": [
-                  "quickstart",
-                  "host-specs",
-                  "docker-compose",
-                  "digitalocean-one-click",
-                  "multi-arch",
-                  "local-development",
-                  "configuration",
-                  "database-support"
+                  "browsers/quickstart",
+                  "browsers/host-specs",
+                  "browsers/docker-compose",
+                  "browsers/digitalocean-one-click",
+                  "browsers/multi-arch",
+                  "browsers/local-development",
+                  "browsers/configuration",
+                  "browsers/database-support"
                 ]
               },
               {
                 "group": "Editor & Task Building",
                 "icon": "tools",
                 "pages": [
-                  "ui-tour",
-                  "action-blocks",
-                  "selectors",
-                  "highlight-tool",
-                  "variables",
-                  "passwords",
-                  "advanced-templating",
-                  "control-flow",
-                  "error-handling",
-                  "javascript-execution",
-                  "modular-workflows",
-                  "tasks",
-                  "rest-api-quickstart",
-                  "schedules",
-                  "rest-api-task-lifecycle",
-                  "rest-api-execution-monitoring",
-                  "executions"
+                  "browsers/ui-tour",
+                  "browsers/action-blocks",
+                  "browsers/selectors",
+                  "browsers/highlight-tool",
+                  "browsers/variables",
+                  "browsers/passwords",
+                  "browsers/advanced-templating",
+                  "browsers/control-flow",
+                  "browsers/error-handling",
+                  "browsers/javascript-execution",
+                  "browsers/modular-workflows",
+                  "browsers/tasks",
+                  "browsers/rest-api-quickstart",
+                  "browsers/schedules",
+                  "browsers/rest-api-task-lifecycle",
+                  "browsers/rest-api-execution-monitoring",
+                  "browsers/executions"
                 ]
               },
               {
                 "group": "Data & Extraction",
                 "icon": "database-export",
                 "pages": [
-                  "data-extraction",
-                  "csv-processing",
-                  "output-providers"
+                  "browsers/data-extraction",
+                  "browsers/csv-processing",
+                  "browsers/output-providers"
                 ]
               },
               {
                 "group": "Running Tasks",
                 "icon": "player-play",
                 "pages": [
-                  "agent-vs-scrape",
-                  "headful-browser",
-                  "stateless-execution",
-                  "task-scheduling",
-                  "task-versioning",
-                  "captures-and-storage",
-                  "file-downloads",
-                  "session-state"
+                  "browsers/agent-vs-scrape",
+                  "browsers/headful-browser",
+                  "browsers/stateless-execution",
+                  "browsers/task-scheduling",
+                  "browsers/task-versioning",
+                  "browsers/captures-and-storage",
+                  "browsers/file-downloads",
+                  "browsers/session-state"
                 ]
               },
               {
                 "group": "Anti-Detection",
                 "icon": "masks-theater",
                 "pages": [
-                  "stealth-mode",
-                  "proxy-rotation",
-                  "captcha-solving",
-                  "page-translation"
+                  "browsers/stealth-mode",
+                  "browsers/proxy-rotation",
+                  "browsers/captcha-solving",
+                  "browsers/page-translation"
                 ]
               },
               {
                 "group": "Templates",
                 "icon": "template",
                 "pages": [
-                  "community-presets"
+                  "browsers/community-presets"
                 ]
               },
               {
                 "group": "Operations",
                 "icon": "activity-heartbeat",
                 "pages": [
-                  "performance",
-                  "resource-protection",
-                  "security",
-                  "troubleshooting"
+                  "browsers/performance",
+                  "browsers/resource-protection",
+                  "browsers/security",
+                  "browsers/troubleshooting"
                 ]
               }
             ]
@@ -162,31 +162,31 @@
                 "group": "REST API",
                 "icon": "api",
                 "pages": [
-                  "rest-api",
-                  "api-key",
-                  "api-scopes",
-                  "rest-api-quickstart",
-                  "rest-api-execution-monitoring",
-                  "rest-api-task-lifecycle"
+                  "browsers/rest-api",
+                  "browsers/api-key",
+                  "browsers/api-scopes",
+                  "browsers/rest-api-quickstart",
+                  "browsers/rest-api-execution-monitoring",
+                  "browsers/rest-api-task-lifecycle"
                 ]
               },
               {
                 "group": "MCP",
                 "icon": "brain",
                 "pages": [
-                  "mcp-integration"
+                  "browsers/mcp-integration"
                 ]
               },
               {
                 "group": "Workflow Integrations",
                 "icon": "brand-zapier",
                 "pages": [
-                  "n8n-integration",
-                  "zapier-integration",
-                  "make-integration",
-                  "activepieces-integration",
-                  "dify-integration",
-                  "langflow-integration"
+                  "browsers/n8n-integration",
+                  "browsers/zapier-integration",
+                  "browsers/make-integration",
+                  "browsers/activepieces-integration",
+                  "browsers/dify-integration",
+                  "browsers/langflow-integration"
                 ]
               }
             ]
@@ -199,35 +199,35 @@
                 "group": "Introduction",
                 "icon": "info-circle",
                 "pages": [
-                  "sdk/overview"
+                  "browsers/sdk/overview"
                 ]
               },
               {
                 "group": "JavaScript SDK",
                 "icon": "brand-javascript",
                 "pages": [
-                  "sdk/js/overview",
-                  "sdk/js/installation",
-                  "sdk/js/quickstart",
-                  "sdk/js/client-configuration",
-                  "sdk/js/authentication",
-                  "sdk/js/request-options",
-                  "sdk/js/errors",
-                  "sdk/js/streaming",
-                  "sdk/js/actions",
-                  "sdk/js/variables",
+                  "browsers/sdk/js/overview",
+                  "browsers/sdk/js/installation",
+                  "browsers/sdk/js/quickstart",
+                  "browsers/sdk/js/client-configuration",
+                  "browsers/sdk/js/authentication",
+                  "browsers/sdk/js/request-options",
+                  "browsers/sdk/js/errors",
+                  "browsers/sdk/js/streaming",
+                  "browsers/sdk/js/actions",
+                  "browsers/sdk/js/variables",
                   {
                     "group": "Resources",
                     "icon": "tool",
                     "pages": [
-                      "sdk/js/resources/tasks",
-                      "sdk/js/resources/executions",
-                      "sdk/js/resources/schedules",
-                      "sdk/js/resources/cabinets",
-                      "sdk/js/resources/captures",
-                      "sdk/js/resources/browser",
-                      "sdk/js/resources/execution",
-                      "sdk/js/resources/health"
+                      "browsers/sdk/js/resources/tasks",
+                      "browsers/sdk/js/resources/executions",
+                      "browsers/sdk/js/resources/schedules",
+                      "browsers/sdk/js/resources/cabinets",
+                      "browsers/sdk/js/resources/captures",
+                      "browsers/sdk/js/resources/browser",
+                      "browsers/sdk/js/resources/execution",
+                      "browsers/sdk/js/resources/health"
                     ]
                   }
                 ]
@@ -236,29 +236,29 @@
                 "group": "Python SDK",
                 "icon": "brand-python",
                 "pages": [
-                  "sdk/python/overview",
-                  "sdk/python/installation",
-                  "sdk/python/quickstart",
-                  "sdk/python/client-configuration",
-                  "sdk/python/authentication",
-                  "sdk/python/request-options",
-                  "sdk/python/errors",
-                  "sdk/python/streaming",
-                  "sdk/python/async",
-                  "sdk/python/actions",
-                  "sdk/python/variables",
+                  "browsers/sdk/python/overview",
+                  "browsers/sdk/python/installation",
+                  "browsers/sdk/python/quickstart",
+                  "browsers/sdk/python/client-configuration",
+                  "browsers/sdk/python/authentication",
+                  "browsers/sdk/python/request-options",
+                  "browsers/sdk/python/errors",
+                  "browsers/sdk/python/streaming",
+                  "browsers/sdk/python/async",
+                  "browsers/sdk/python/actions",
+                  "browsers/sdk/python/variables",
                   {
                     "group": "Resources",
                     "icon": "tool",
                     "pages": [
-                      "sdk/python/resources/tasks",
-                      "sdk/python/resources/executions",
-                      "sdk/python/resources/schedules",
-                      "sdk/python/resources/cabinets",
-                      "sdk/python/resources/captures",
-                      "sdk/python/resources/browser",
-                      "sdk/python/resources/execution",
-                      "sdk/python/resources/health"
+                      "browsers/sdk/python/resources/tasks",
+                      "browsers/sdk/python/resources/executions",
+                      "browsers/sdk/python/resources/schedules",
+                      "browsers/sdk/python/resources/cabinets",
+                      "browsers/sdk/python/resources/captures",
+                      "browsers/sdk/python/resources/browser",
+                      "browsers/sdk/python/resources/execution",
+                      "browsers/sdk/python/resources/health"
                     ]
                   }
                 ]
@@ -267,31 +267,31 @@
                 "group": "Swift SDK",
                 "icon": "brand-swift",
                 "pages": [
-                  "sdk/swift/overview",
-                  "sdk/swift/installation",
-                  "sdk/swift/quickstart",
-                  "sdk/swift/client-configuration",
-                  "sdk/swift/authentication",
-                  "sdk/swift/request-options",
-                  "sdk/swift/errors",
-                  "sdk/swift/streaming",
-                  "sdk/swift/actions",
-                  "sdk/swift/variables",
-                  "sdk/swift/models",
-                  "sdk/swift/app-intents",
-                  "sdk/swift/foundation-models",
+                  "browsers/sdk/swift/overview",
+                  "browsers/sdk/swift/installation",
+                  "browsers/sdk/swift/quickstart",
+                  "browsers/sdk/swift/client-configuration",
+                  "browsers/sdk/swift/authentication",
+                  "browsers/sdk/swift/request-options",
+                  "browsers/sdk/swift/errors",
+                  "browsers/sdk/swift/streaming",
+                  "browsers/sdk/swift/actions",
+                  "browsers/sdk/swift/variables",
+                  "browsers/sdk/swift/models",
+                  "browsers/sdk/swift/app-intents",
+                  "browsers/sdk/swift/foundation-models",
                   {
                     "group": "Resources",
                     "icon": "tool",
                     "pages": [
-                      "sdk/swift/resources/tasks",
-                      "sdk/swift/resources/executions",
-                      "sdk/swift/resources/schedules",
-                      "sdk/swift/resources/cabinets",
-                      "sdk/swift/resources/captures",
-                      "sdk/swift/resources/browser",
-                      "sdk/swift/resources/execution",
-                      "sdk/swift/resources/health"
+                      "browsers/sdk/swift/resources/tasks",
+                      "browsers/sdk/swift/resources/executions",
+                      "browsers/sdk/swift/resources/schedules",
+                      "browsers/sdk/swift/resources/cabinets",
+                      "browsers/sdk/swift/resources/captures",
+                      "browsers/sdk/swift/resources/browser",
+                      "browsers/sdk/swift/resources/execution",
+                      "browsers/sdk/swift/resources/health"
                     ]
                   }
                 ]
@@ -300,30 +300,30 @@
                 "group": "Kotlin SDK",
                 "icon": "brand-kotlin",
                 "pages": [
-                  "sdk/kotlin/overview",
-                  "sdk/kotlin/installation",
-                  "sdk/kotlin/quickstart",
-                  "sdk/kotlin/client-configuration",
-                  "sdk/kotlin/authentication",
-                  "sdk/kotlin/request-options",
-                  "sdk/kotlin/errors",
-                  "sdk/kotlin/streaming",
-                  "sdk/kotlin/actions",
-                  "sdk/kotlin/variables",
-                  "sdk/kotlin/models",
-                  "sdk/kotlin/app-functions",
+                  "browsers/sdk/kotlin/overview",
+                  "browsers/sdk/kotlin/installation",
+                  "browsers/sdk/kotlin/quickstart",
+                  "browsers/sdk/kotlin/client-configuration",
+                  "browsers/sdk/kotlin/authentication",
+                  "browsers/sdk/kotlin/request-options",
+                  "browsers/sdk/kotlin/errors",
+                  "browsers/sdk/kotlin/streaming",
+                  "browsers/sdk/kotlin/actions",
+                  "browsers/sdk/kotlin/variables",
+                  "browsers/sdk/kotlin/models",
+                  "browsers/sdk/kotlin/app-functions",
                   {
                     "group": "Resources",
                     "icon": "tool",
                     "pages": [
-                      "sdk/kotlin/resources/tasks",
-                      "sdk/kotlin/resources/executions",
-                      "sdk/kotlin/resources/schedules",
-                      "sdk/kotlin/resources/cabinets",
-                      "sdk/kotlin/resources/captures",
-                      "sdk/kotlin/resources/browser",
-                      "sdk/kotlin/resources/execution",
-                      "sdk/kotlin/resources/health"
+                      "browsers/sdk/kotlin/resources/tasks",
+                      "browsers/sdk/kotlin/resources/executions",
+                      "browsers/sdk/kotlin/resources/schedules",
+                      "browsers/sdk/kotlin/resources/cabinets",
+                      "browsers/sdk/kotlin/resources/captures",
+                      "browsers/sdk/kotlin/resources/browser",
+                      "browsers/sdk/kotlin/resources/execution",
+                      "browsers/sdk/kotlin/resources/health"
                     ]
                   }
                 ]
@@ -338,7 +338,7 @@
                 "group": "Changelog",
                 "icon": "history-toggle",
                 "pages": [
-                  "changelog/overview"
+                  "browsers/changelog/overview"
                 ]
               }
             ]
@@ -457,12 +457,712 @@
   "redirects": [
     {
       "source": "/sdk/kotlin",
-      "destination": "/sdk/kotlin/overview",
+      "destination": "/browsers/sdk/kotlin/overview",
       "permanent": false
     },
     {
       "source": "/extraction-script-generation",
-      "destination": "/data-extraction"
+      "destination": "/browsers/data-extraction"
+    },
+    {
+      "source": "/browsers",
+      "destination": "/browsers/overview",
+      "permanent": true
+    },
+    {
+      "source": "/action-blocks",
+      "destination": "/browsers/action-blocks",
+      "permanent": true
+    },
+    {
+      "source": "/activepieces-integration",
+      "destination": "/browsers/activepieces-integration",
+      "permanent": true
+    },
+    {
+      "source": "/advanced-templating",
+      "destination": "/browsers/advanced-templating",
+      "permanent": true
+    },
+    {
+      "source": "/agent-vs-scrape",
+      "destination": "/browsers/agent-vs-scrape",
+      "permanent": true
+    },
+    {
+      "source": "/api-key",
+      "destination": "/browsers/api-key",
+      "permanent": true
+    },
+    {
+      "source": "/api-scopes",
+      "destination": "/browsers/api-scopes",
+      "permanent": true
+    },
+    {
+      "source": "/architecture",
+      "destination": "/browsers/architecture",
+      "permanent": true
+    },
+    {
+      "source": "/captcha-solving",
+      "destination": "/browsers/captcha-solving",
+      "permanent": true
+    },
+    {
+      "source": "/captures-and-storage",
+      "destination": "/browsers/captures-and-storage",
+      "permanent": true
+    },
+    {
+      "source": "/changelog/overview",
+      "destination": "/browsers/changelog/overview",
+      "permanent": true
+    },
+    {
+      "source": "/community-presets",
+      "destination": "/browsers/community-presets",
+      "permanent": true
+    },
+    {
+      "source": "/configuration",
+      "destination": "/browsers/configuration",
+      "permanent": true
+    },
+    {
+      "source": "/control-flow",
+      "destination": "/browsers/control-flow",
+      "permanent": true
+    },
+    {
+      "source": "/csv-processing",
+      "destination": "/browsers/csv-processing",
+      "permanent": true
+    },
+    {
+      "source": "/data-extraction",
+      "destination": "/browsers/data-extraction",
+      "permanent": true
+    },
+    {
+      "source": "/database-support",
+      "destination": "/browsers/database-support",
+      "permanent": true
+    },
+    {
+      "source": "/dify-integration",
+      "destination": "/browsers/dify-integration",
+      "permanent": true
+    },
+    {
+      "source": "/digitalocean-one-click",
+      "destination": "/browsers/digitalocean-one-click",
+      "permanent": true
+    },
+    {
+      "source": "/docker-compose",
+      "destination": "/browsers/docker-compose",
+      "permanent": true
+    },
+    {
+      "source": "/error-handling",
+      "destination": "/browsers/error-handling",
+      "permanent": true
+    },
+    {
+      "source": "/executions",
+      "destination": "/browsers/executions",
+      "permanent": true
+    },
+    {
+      "source": "/file-downloads",
+      "destination": "/browsers/file-downloads",
+      "permanent": true
+    },
+    {
+      "source": "/headful-browser",
+      "destination": "/browsers/headful-browser",
+      "permanent": true
+    },
+    {
+      "source": "/highlight-tool",
+      "destination": "/browsers/highlight-tool",
+      "permanent": true
+    },
+    {
+      "source": "/host-specs",
+      "destination": "/browsers/host-specs",
+      "permanent": true
+    },
+    {
+      "source": "/javascript-execution",
+      "destination": "/browsers/javascript-execution",
+      "permanent": true
+    },
+    {
+      "source": "/langflow-integration",
+      "destination": "/browsers/langflow-integration",
+      "permanent": true
+    },
+    {
+      "source": "/local-development",
+      "destination": "/browsers/local-development",
+      "permanent": true
+    },
+    {
+      "source": "/make-integration",
+      "destination": "/browsers/make-integration",
+      "permanent": true
+    },
+    {
+      "source": "/mcp-integration",
+      "destination": "/browsers/mcp-integration",
+      "permanent": true
+    },
+    {
+      "source": "/modular-workflows",
+      "destination": "/browsers/modular-workflows",
+      "permanent": true
+    },
+    {
+      "source": "/multi-arch",
+      "destination": "/browsers/multi-arch",
+      "permanent": true
+    },
+    {
+      "source": "/n8n-integration",
+      "destination": "/browsers/n8n-integration",
+      "permanent": true
+    },
+    {
+      "source": "/output-providers",
+      "destination": "/browsers/output-providers",
+      "permanent": true
+    },
+    {
+      "source": "/overview",
+      "destination": "/browsers/overview",
+      "permanent": true
+    },
+    {
+      "source": "/page-translation",
+      "destination": "/browsers/page-translation",
+      "permanent": true
+    },
+    {
+      "source": "/passwords",
+      "destination": "/browsers/passwords",
+      "permanent": true
+    },
+    {
+      "source": "/performance",
+      "destination": "/browsers/performance",
+      "permanent": true
+    },
+    {
+      "source": "/pronunciation",
+      "destination": "/browsers/pronunciation",
+      "permanent": true
+    },
+    {
+      "source": "/proxy-rotation",
+      "destination": "/browsers/proxy-rotation",
+      "permanent": true
+    },
+    {
+      "source": "/quickstart",
+      "destination": "/browsers/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/resource-protection",
+      "destination": "/browsers/resource-protection",
+      "permanent": true
+    },
+    {
+      "source": "/rest-api-execution-monitoring",
+      "destination": "/browsers/rest-api-execution-monitoring",
+      "permanent": true
+    },
+    {
+      "source": "/rest-api-quickstart",
+      "destination": "/browsers/rest-api-quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/rest-api-task-lifecycle",
+      "destination": "/browsers/rest-api-task-lifecycle",
+      "permanent": true
+    },
+    {
+      "source": "/rest-api",
+      "destination": "/browsers/rest-api",
+      "permanent": true
+    },
+    {
+      "source": "/schedules",
+      "destination": "/browsers/schedules",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/actions",
+      "destination": "/browsers/sdk/js/actions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/authentication",
+      "destination": "/browsers/sdk/js/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/client-configuration",
+      "destination": "/browsers/sdk/js/client-configuration",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/errors",
+      "destination": "/browsers/sdk/js/errors",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/installation",
+      "destination": "/browsers/sdk/js/installation",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/overview",
+      "destination": "/browsers/sdk/js/overview",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/quickstart",
+      "destination": "/browsers/sdk/js/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/request-options",
+      "destination": "/browsers/sdk/js/request-options",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/browser",
+      "destination": "/browsers/sdk/js/resources/browser",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/cabinets",
+      "destination": "/browsers/sdk/js/resources/cabinets",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/captures",
+      "destination": "/browsers/sdk/js/resources/captures",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/execution",
+      "destination": "/browsers/sdk/js/resources/execution",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/executions",
+      "destination": "/browsers/sdk/js/resources/executions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/health",
+      "destination": "/browsers/sdk/js/resources/health",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/schedules",
+      "destination": "/browsers/sdk/js/resources/schedules",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/resources/tasks",
+      "destination": "/browsers/sdk/js/resources/tasks",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/streaming",
+      "destination": "/browsers/sdk/js/streaming",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/js/variables",
+      "destination": "/browsers/sdk/js/variables",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/actions",
+      "destination": "/browsers/sdk/kotlin/actions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/app-functions",
+      "destination": "/browsers/sdk/kotlin/app-functions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/authentication",
+      "destination": "/browsers/sdk/kotlin/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/client-configuration",
+      "destination": "/browsers/sdk/kotlin/client-configuration",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/errors",
+      "destination": "/browsers/sdk/kotlin/errors",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/installation",
+      "destination": "/browsers/sdk/kotlin/installation",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/models",
+      "destination": "/browsers/sdk/kotlin/models",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/overview",
+      "destination": "/browsers/sdk/kotlin/overview",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/quickstart",
+      "destination": "/browsers/sdk/kotlin/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/request-options",
+      "destination": "/browsers/sdk/kotlin/request-options",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/browser",
+      "destination": "/browsers/sdk/kotlin/resources/browser",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/cabinets",
+      "destination": "/browsers/sdk/kotlin/resources/cabinets",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/captures",
+      "destination": "/browsers/sdk/kotlin/resources/captures",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/execution",
+      "destination": "/browsers/sdk/kotlin/resources/execution",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/executions",
+      "destination": "/browsers/sdk/kotlin/resources/executions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/health",
+      "destination": "/browsers/sdk/kotlin/resources/health",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/schedules",
+      "destination": "/browsers/sdk/kotlin/resources/schedules",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/resources/tasks",
+      "destination": "/browsers/sdk/kotlin/resources/tasks",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/streaming",
+      "destination": "/browsers/sdk/kotlin/streaming",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/kotlin/variables",
+      "destination": "/browsers/sdk/kotlin/variables",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/overview",
+      "destination": "/browsers/sdk/overview",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/actions",
+      "destination": "/browsers/sdk/python/actions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/async",
+      "destination": "/browsers/sdk/python/async",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/authentication",
+      "destination": "/browsers/sdk/python/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/client-configuration",
+      "destination": "/browsers/sdk/python/client-configuration",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/errors",
+      "destination": "/browsers/sdk/python/errors",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/installation",
+      "destination": "/browsers/sdk/python/installation",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/overview",
+      "destination": "/browsers/sdk/python/overview",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/quickstart",
+      "destination": "/browsers/sdk/python/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/request-options",
+      "destination": "/browsers/sdk/python/request-options",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/browser",
+      "destination": "/browsers/sdk/python/resources/browser",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/cabinets",
+      "destination": "/browsers/sdk/python/resources/cabinets",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/captures",
+      "destination": "/browsers/sdk/python/resources/captures",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/execution",
+      "destination": "/browsers/sdk/python/resources/execution",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/executions",
+      "destination": "/browsers/sdk/python/resources/executions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/health",
+      "destination": "/browsers/sdk/python/resources/health",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/schedules",
+      "destination": "/browsers/sdk/python/resources/schedules",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/resources/tasks",
+      "destination": "/browsers/sdk/python/resources/tasks",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/streaming",
+      "destination": "/browsers/sdk/python/streaming",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/python/variables",
+      "destination": "/browsers/sdk/python/variables",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/actions",
+      "destination": "/browsers/sdk/swift/actions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/app-intents",
+      "destination": "/browsers/sdk/swift/app-intents",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/authentication",
+      "destination": "/browsers/sdk/swift/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/client-configuration",
+      "destination": "/browsers/sdk/swift/client-configuration",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/errors",
+      "destination": "/browsers/sdk/swift/errors",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/foundation-models",
+      "destination": "/browsers/sdk/swift/foundation-models",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/installation",
+      "destination": "/browsers/sdk/swift/installation",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/models",
+      "destination": "/browsers/sdk/swift/models",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/overview",
+      "destination": "/browsers/sdk/swift/overview",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/quickstart",
+      "destination": "/browsers/sdk/swift/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/request-options",
+      "destination": "/browsers/sdk/swift/request-options",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/browser",
+      "destination": "/browsers/sdk/swift/resources/browser",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/cabinets",
+      "destination": "/browsers/sdk/swift/resources/cabinets",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/captures",
+      "destination": "/browsers/sdk/swift/resources/captures",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/execution",
+      "destination": "/browsers/sdk/swift/resources/execution",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/executions",
+      "destination": "/browsers/sdk/swift/resources/executions",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/health",
+      "destination": "/browsers/sdk/swift/resources/health",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/schedules",
+      "destination": "/browsers/sdk/swift/resources/schedules",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/resources/tasks",
+      "destination": "/browsers/sdk/swift/resources/tasks",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/streaming",
+      "destination": "/browsers/sdk/swift/streaming",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/swift/variables",
+      "destination": "/browsers/sdk/swift/variables",
+      "permanent": true
+    },
+    {
+      "source": "/security",
+      "destination": "/browsers/security",
+      "permanent": true
+    },
+    {
+      "source": "/selectors",
+      "destination": "/browsers/selectors",
+      "permanent": true
+    },
+    {
+      "source": "/session-state",
+      "destination": "/browsers/session-state",
+      "permanent": true
+    },
+    {
+      "source": "/stateless-execution",
+      "destination": "/browsers/stateless-execution",
+      "permanent": true
+    },
+    {
+      "source": "/stealth-mode",
+      "destination": "/browsers/stealth-mode",
+      "permanent": true
+    },
+    {
+      "source": "/task-scheduling",
+      "destination": "/browsers/task-scheduling",
+      "permanent": true
+    },
+    {
+      "source": "/task-versioning",
+      "destination": "/browsers/task-versioning",
+      "permanent": true
+    },
+    {
+      "source": "/tasks",
+      "destination": "/browsers/tasks",
+      "permanent": true
+    },
+    {
+      "source": "/troubleshooting",
+      "destination": "/browsers/troubleshooting",
+      "permanent": true
+    },
+    {
+      "source": "/ui-tour",
+      "destination": "/browsers/ui-tour",
+      "permanent": true
+    },
+    {
+      "source": "/variables",
+      "destination": "/browsers/variables",
+      "permanent": true
+    },
+    {
+      "source": "/why-figranium",
+      "destination": "/browsers/why-figranium",
+      "permanent": true
+    },
+    {
+      "source": "/zapier-integration",
+      "destination": "/browsers/zapier-integration",
+      "permanent": true
     }
   ],
   "background": {

@@ -1,0 +1,220 @@
+---
+title: "Performance & Optimization"
+sidebarTitle: "Performance"
+description: "Make Figranium Browsers tasks faster and more reliable at scale. Optimize waits, selectors, loops, storage, and Docker resources for production deployments."
+---
+
+This guide covers strategies for making Figranium Browsers tasks faster, more efficient, and more reliable at scale.
+
+## Understanding Execution Time
+
+A typical task execution involves:
+
+1. **Browser launch**: ~1–3 seconds (includes Playwright startup and stealth plugin initialization)
+2. **Navigation**: ~0.5–5 seconds depending on the page
+3. **Actions**: Variable (clicks, types, waits)
+4. **Extraction**: ~0.1–1 second
+
+The biggest time sinks are usually **navigation** (waiting for pages to load) and **explicit waits**. Target these first.
+
+---
+
+## Reduce Unnecessary Waits
+
+### Replace fixed waits with conditional waits
+
+Instead of waiting a fixed time:
+
+<img
+  src="/images/tasks/performance-task-1.png"
+  alt="Figranium Browsers task preview: Reduce Unnecessary Waits"
+/>
+
+Wait for the result element to appear:
+
+<img
+  src="/images/tasks/performance-task-2.png"
+  alt="Figranium Browsers task preview: Reduce Unnecessary Waits"
+/>
+
+This completes as soon as the element appears — often much faster than the fixed wait.
+
+### Use realistic minimum waits
+
+For stealth purposes, some wait time is necessary. But 500ms is usually sufficient to appear human. Avoid blanket 3000ms waits unless the site specifically requires them.
+
+---
+
+## Optimize Selector Performance
+
+Broad selectors require more DOM traversal:
+
+```css
+/* Slow: searches entire document for deeply nested elements */
+.container div span.price
+
+/* Faster: scoped to a closer parent */
+.product-card .price
+```
+
+Prefer:
+
+- **ID selectors** (`#element-id`) — O(1) lookup by the browser
+- **Attribute selectors** (`[data-id="123"]`) — indexed in modern browsers
+- **Short class chains** over deep descendant paths
+
+---
+
+## Minimize Page Navigations
+
+Each **Navigate** block waits for the page to fully load. If you can extract all data from a single page (e.g., using JavaScript to process an API response already in the DOM), do so.
+
+**Use in-page API calls instead of navigating:**
+
+```js
+// Instead of navigating to /api/products, fetch it from inside the current page
+const resp = await fetch("/api/products?page=1&limit=100");
+const data = await resp.json();
+return data.items;
+```
+
+This is dramatically faster than navigating to each product page individually.
+
+---
+
+## Foreach loop optimization
+
+Figranium Browsers automatically optimizes Foreach loops based on which loop variables you use. If your loop body does not reference `{$loop.html}`, the engine skips fetching the inner HTML of each element, which significantly reduces serialization overhead.
+
+This means simple text-based loops are fast by default:
+
+<img
+  src="/images/tasks/performance-task-3.png"
+  alt="Browsers task preview: Foreach loop optimization"
+/>
+
+If your loop body uses `{$loop.html}`, the full HTML is still available as expected — no changes are needed.
+
+<Tip>
+  For loops that only need text content, avoid referencing `{$loop.html}` to benefit from the automatic optimization.
+</Tip>
+
+---
+
+## Large result previews
+
+The table view in the results drawer previews up to **200 rows** of extracted data (CSV, JSON arrays, or nested arrays). This keeps the UI responsive even when your extraction returns tens of thousands of rows. The full dataset is still available through **Export** and **Copy Full** — only the in-editor preview is capped.
+
+If you are working with very large extractions and notice slow rendering, switch from the **Table** tab to **Raw** for a lightweight text view.
+
+---
+
+## Batch extraction
+
+For maximum performance when extracting structured data, collect all data in one JavaScript block rather than iterating with a Foreach loop plus individual JavaScript blocks:
+
+<img
+  src="/images/tasks/performance-task-4.png"
+  alt="Browsers task preview: Batch extraction"
+/>
+
+---
+
+## Stateless vs Stateful Execution
+
+- **Stateful** (default): Skips login if cookies are still valid. Faster for repeated runs of tasks requiring authentication.
+- **Stateless**: Slightly slower per run because it authenticates from scratch. Use only when isolation is required.
+
+For frequently scheduled tasks requiring login, use stateful mode and set up a "Refresh Cookies" sub-task on a schedule (e.g., every 12 hours) to keep the session alive.
+
+---
+
+## Proxy and Network Performance
+
+Proxies add latency. Minimize proxy-related slowdowns:
+
+- Use **geographically nearby** proxies when possible.
+- Use **residential proxies** only when required for stealth. For internal or unprotected sites, skip the proxy entirely.
+- Set a proxy **default** rather than rotating on every request if consistency matters more than IP diversity.
+
+Test proxy latency before deploying at scale:
+
+```bash
+curl --proxy "http://user:pass@proxy-host:port" -o /dev/null -s -w "%{time_total}\n" https://example.com
+```
+
+---
+
+## Resource Management
+
+### Execution History
+
+Figranium Browsers stores execution records in `data/executions.json` (or in PostgreSQL). Over time, this file can grow large and slow down the dashboard.
+
+- Clear history manually from **Settings > Advanced > Maintenance > Clear execution history**.
+
+### Screenshot and Recording Cleanup
+
+Recordings (video files) can be large. Figranium Browsers deletes captures, recordings, and execution history older than the [retention period](/browsers/captures-and-storage#automatic-retention) (7 days by default). Shorten the period in **Settings > Advanced** for high-volume workloads, or clear captures manually under **Maintenance**.
+
+### PostgreSQL for Scale
+
+For high-volume deployments with many concurrent tasks or large execution histories, switch from file-based storage to PostgreSQL. We recommend [Neon](https://neon.tech) as the backend database solution due to its serverless autoscaling, instant provisioning, and zero-maintenance infrastructure:
+
+```env
+DB_TYPE=postgres
+DB_POSTGRESDB_HOST=ep-example-123456.us-east-2.aws.neon.tech
+DB_POSTGRESDB_PORT=5432
+DB_POSTGRESDB_USER=figranium_owner
+DB_POSTGRESDB_PASSWORD=your_neon_password
+DB_POSTGRESDB_DATABASE=neondb
+DB_POSTGRESDB_SSL=true
+```
+
+PostgreSQL provides better concurrency, atomic writes, and faster queries for large datasets. See [Database Support](/browsers/database-support).
+
+---
+
+## Task Design for Reliability
+
+Performance and reliability go hand-in-hand. A task that fails and restarts wastes more time than one that completes slightly slower.
+
+- **Build in error handling**: Wrap optional interactions in On Error / End blocks. See [Error Handling](/browsers/error-handling).
+- **Use Wait for Selector over fixed waits**: More reliable and faster.
+- **Test on slow network**: Use browser DevTools throttling to verify your selectors and waits work under slow conditions before deploying.
+- **Keep tasks focused**: Large monolithic tasks are harder to debug. Break them into smaller, modular workflows. See [Modular Workflows](/browsers/modular-workflows).
+
+---
+
+## Docker Resource Allocation
+
+For production deployments, allocate adequate resources in `docker-compose.yml`:
+
+```yaml
+services:
+  figranium:
+    image: ghcr.io/figranium/figranium:latest
+    shm_size: '1g'          # Shared memory for Chromium
+    deploy:
+      resources:
+        limits:
+          memory: 2g        # Minimum 1g, 2g+ recommended
+          cpus: '2'
+```
+
+<Warning>
+  Chromium is memory-hungry. Running it with less than 512MB of RAM will cause frequent crashes.
+</Warning>
+
+Figranium Browsers reads Docker memory limits and picks a safe number of concurrent browsers automatically. For example, a container limited to 2 GB runs one execution at a time and queues the rest. Raising the memory limit raises the automatic concurrency. See [Host-aware resource protection](/browsers/configuration#host-aware-resource-protection).
+
+---
+
+## Headless vs. Headful Performance
+
+Headless mode (default) is significantly faster than headful mode because it skips rendering the browser UI. Only use headful mode for:
+
+- Debugging tasks during development
+- Sites that specifically require a visible browser to bypass detection
+
+Use the [Headful Browser](/browsers/headful-browser) as a development tool, then run production tasks headless.

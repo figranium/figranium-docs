@@ -1,0 +1,51 @@
+---
+title: "Run Tasks with Stateless Execution for Clean Browser Sessions"
+sidebarTitle: "Stateless Mode"
+description: "Use No State in Figranium Browsers 1.0 to run Tasks without persisting authentication or browser storage."
+---
+
+In Browsers 1.0, the Vault manages reusable cookie states. Choose **No State** when a Task needs a fresh browser context without loading or saving state. This replaces the older Stateless Execution toggle.
+
+## Stateful versus detached
+
+| Need | Cookie state |
+| :-- | :-- |
+| Reuse a login | Default or a named Vault state |
+| Automate multiple accounts | Separate named Vault states |
+| Test a login from scratch | No State |
+| Run without persisting cookies or origin storage | No State |
+
+A detached run starts without saved cookies or origin storage and does not save browser state back to the Vault. It does not disable execution history, downloads, recordings, or other explicitly configured outputs.
+
+## Enable No State in the editor
+
+<Steps>
+  <Step title="Open the Task">
+    Open the Task in the editor, then open its **States** settings.
+  </Step>
+  <Step title="Choose a cookie state">
+    In the Cookie state selector, choose **No State** (Clean / Detached session).
+  </Step>
+  <Step title="Save">
+    Save the Task. Its future runs will use a fresh context.
+  </Step>
+</Steps>
+
+## Enable No State through the REST API
+
+Update the saved Task definition using a key with **Manage tasks** access:
+
+```bash
+curl -X PATCH http://localhost:11345/api/tasks/TASK_ID \
+  -H "x-api-key: YOUR_MANAGE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"cookieStateId":null}'
+```
+
+Then trigger the saved Task normally with `POST /api/tasks/TASK_ID/api` using a key with **Run tasks** access.
+
+Existing older Task definitions using `statelessExecution: true` are migrated to No State. Use `cookieStateId: null` in new Task definitions.
+
+## Reuse separate logins
+
+Create named states in the [Vault](/browsers/session-state#browsers-10-named-cookie-states) and attach the appropriate state to each Task. Keep cookie values and state exports private, because they can include login credentials.

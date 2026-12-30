@@ -1,0 +1,179 @@
+---
+title: "Install with Docker Compose"
+sidebarTitle: "Docker Compose"
+description: "Deploy Figranium Browsers using Docker Compose. Follow step-by-step instructions to create your compose file, start the container, and access the application."
+---
+
+This guide covers the recommended installation method for Figranium Browsers using Docker Compose. This ensures a consistent environment across different platforms (Linux, macOS, Windows) and simplifies dependency management.
+
+## Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/) installed and running.
+- [Docker Compose](https://docs.docker.com/compose/install/) (usually included with Docker Desktop).
+
+## Step-by-Step Installation
+
+<Steps>
+  <Step title="Create a Project Directory">
+    Create a directory for your Figranium Browsers installation and navigate into it:
+
+    ```bash
+    mkdir figranium-server
+    cd figranium-server
+    ```
+  </Step>
+  <Step title="Create docker-compose.yml">
+    Download the ready-made deploy file that ships in the Figranium Browsers repository:
+
+    ```bash
+    wget https://raw.githubusercontent.com/figranium/browsers/main/docker-compose.deploy.yml -O docker-compose.yml
+    ```
+
+    `docker-compose.deploy.yml` pulls the pre-built `ghcr.io/figranium/figranium:latest` image, so you don't need to clone the repository or build anything locally. The repository's plain `docker-compose.yml` builds the image from source instead. Use that only if you follow the [Git Clone method](/browsers/multi-arch).
+
+    Alternatively, create the `docker-compose.yml` file yourself:
+
+    ```yaml
+    services:
+      figranium:
+        image: ghcr.io/figranium/figranium:latest
+        container_name: figranium
+        ports:
+          - "11345:11345"
+          - "54311:54311"
+        volumes:
+          - ./data:/app/data
+          # Mount the same host directory to both container paths so captures from
+          # agent runs (which write to /app/src/public/captures) and scrape runs
+          # (which write to /app/public/captures) both land on the host.
+          - ./captures:/app/public/captures
+          - ./captures:/app/src/public/captures
+        environment:
+          - PORT=11345
+          - SESSION_SECRET=your_secure_random_string
+        restart: unless-stopped
+    ```
+
+    <Note>
+      Mount the same host directory to both container paths so captures from agent runs (which write to `/app/src/public/captures`) and scrape runs (which write to `/app/public/captures`) both land on the host.
+    </Note>
+
+    <Note>
+      The downloaded `docker-compose.deploy.yml` does not set `SESSION_SECRET`. Add it under `environment` as shown above to keep sessions valid across container restarts.
+    </Note>
+  </Step>
+  <Step title="Start with Docker Compose">
+    Run the following command to start the application in detached mode:
+
+    ```bash
+    docker compose up -d
+    ```
+
+    This command will:
+
+    1. Pull the Figranium Browsers Docker image from GHCR.
+    2. Start the container and map the necessary ports.
+    3. Mount local directories to persist your tasks, settings, and captures.
+  </Step>
+  <Step title="Access the Application">
+    Once the container is running, open your browser and navigate to:
+
+    [http://localhost:11345](http://localhost:11345)
+
+    You should see the setup screen.
+  </Step>
+</Steps>
+
+## Managing the Container
+
+### View Logs
+
+To view the application logs:
+
+```bash
+docker compose logs -f
+```
+
+### Stop the Application
+
+To stop the container:
+
+```bash
+docker compose down
+```
+
+### Update the Application
+
+To update to the newest image for your tag, pull it and restart. With the `latest` tag, this installs the most recent stable release. See [Image tags](#image-tags) for other release channels.
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+## Image tags
+
+Figranium Browsers publishes multi-architecture images (`linux/amd64` and `linux/arm64`) to `ghcr.io/figranium/figranium`. Choose a tag based on how much stability you need:
+
+| Tag | Updated when | Use it for |
+| --- | --- | --- |
+| `latest` | A stable version is released | Production deployments. This is the default in `docker-compose.deploy.yml`. |
+| `edge` | Every push to the `main` branch | Trying unreleased features. Expect occasional breaking changes. |
+| `1.2.3` | Never. Each stable release gets its own tag. | Pinning an exact version so updates happen only when you change the tag. |
+| `v1.2.3`, `v1.3.0-rc.1` | Never. Each release tag, including prereleases, gets its own tag. | Pinning a release by its Git tag name, or testing a prerelease. |
+
+Prereleases (version tags containing `-`, such as `v1.3.0-rc.1`) never update `latest` and don't get a plain version tag. The `beta` tag no longer receives updates. If your compose file uses `beta`, switch to `edge` for the newest builds or to `latest` for stable releases.
+
+To change the tag, edit the `image` line in `docker-compose.yml`, then pull and restart:
+
+```yaml
+services:
+  figranium:
+    image: ghcr.io/figranium/figranium:edge
+```
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### Verify image provenance
+
+Every image Figranium Browsers publishes to GHCR, including `edge` and stable releases, has a signed build provenance attestation. The attestation proves that the Figranium Browsers GitHub Actions workflow built the image from the `figranium/figranium` repository. Verify it before deploying if your environment requires supply-chain checks.
+
+You need the [GitHub CLI](https://cli.github.com/) (`gh`), signed in with `gh auth login`. Run:
+
+```bash
+gh attestation verify oci://ghcr.io/figranium/figranium:latest -R figranium/figranium
+```
+
+Replace `latest` with the tag you deploy, such as `edge` or `1.2.3`. The command exits with a non-zero status if the image has no valid attestation from the `figranium/figranium` repository.
+
+## Volume Persistence
+
+Figranium Browsers uses volume mounts to ensure your data persists even if you delete the container.
+
+- `./data`: Stores `tasks.json`, `proxies.json`, `settings.json`, execution logs, the encrypted 1Password connection, and cache files. The master key and encrypted files are in this directory by default, so protect the directory and its backups. Set `MASTER_KEY_FILE` to a separately protected persistent path for stronger key separation.
+- `./captures`: Stores screenshots and recordings. Mount this host directory to **both** `/app/public/captures` and `/app/src/public/captures` inside the container. Agent runs write to the `src/public/captures` path, while scrape runs write to `public/captures`. Mounting both to the same host directory ensures every capture is persisted and visible in the run's detail view in **Executions**.
+
+If you need to back up your data, simply copy these folders.
+
+---
+
+<CardGroup cols={2}>
+  <Card title="Host Specs" icon="server" href="/browsers/host-specs">
+    Review recommended CPU, RAM, and shared memory requirements before deploying.
+  </Card>
+
+  <Card title="Configuration" icon="pencil" href="/browsers/configuration">
+    Explore environment variables for customizing your Figranium Browsers instance.
+  </Card>
+
+  <Card title="Multi-Arch Install" icon="cube" href="/browsers/multi-arch">
+    Build from source for architectures beyond linux/amd64 and linux/arm64.
+  </Card>
+
+  <Card title="Troubleshooting" icon="face-id-error" href="/browsers/troubleshooting">
+    Resolve common deployment and runtime issues.
+  </Card>
+</CardGroup>
