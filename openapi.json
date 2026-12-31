@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Figranium API",
-    "description": "REST API for Figranium — a browser automation and web scraping platform (headless scraping, headful VNC browser sessions, and AI agent execution).",
+    "title": "Figranium Browsers API",
+    "description": "REST API for Figranium Browsers, the self-hosted browser automation product from Figranium. Manage and execute saved Tasks, inspect results, and interact with the browser runtime.",
     "version": "0.14.4"
   },
   "servers": [
@@ -228,7 +228,7 @@
     "/api/capabilities": {
       "get": {
         "tags": ["Health"],
-        "summary": "Describe runtime-supported Figranium features and action schemas",
+        "summary": "Describe runtime-supported Figranium Browsers features and action schemas",
         "security": [],
         "responses": {
           "200": {

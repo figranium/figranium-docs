@@ -438,7 +438,7 @@
     "format": "woff2",
     "weight": 400
   },
-  "description": "Open-source browser automation tools: Figranium Browsers for visual, self-hosted Tasks, Frowse for token-lean agent browsing, Fiptcha for local CAPTCHA solving, and Folate for neural DOM element grounding.",
+  "description": "Documentation for Figranium, an AI research and engineering lab focused on computational efficiency in agentic AI. Explore Folate, Fiptcha, Frowse, and Figranium Browsers.",
   "navbar": {
     "primary": {
       "type": "github",
