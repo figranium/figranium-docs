@@ -421,37 +421,65 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   .card { border: 1px solid CanvasText; }
 }
 
-/* Bubblgum Motion: procedural contour layer on native Mintlify controls.
-   The layout, labels, accessible focus ring and hit areas remain stationary. */
-:is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"])[data-bubblgum-motion] {
-  position: relative;
-  isolation: isolate;
-  overflow: visible;
-  background-color: transparent !important;
-  z-index: var(--bg-doc-motion-priority, auto);
-}
-[data-bubblgum-motion] { --bg-doc-motion-fill: var(--bg-doc-surface); }
-[data-bubblgum-motion]:hover {
-  --bg-doc-motion-fill: var(--bg-doc-hover);
-}
-:is(#search-bar-entry,#assistant-entry)[data-bubblgum-motion]:active { transform: none; }
-[data-component-part="products-selector-trigger"][data-bubblgum-motion][aria-expanded="true"] { --bg-doc-motion-fill: var(--bg-doc-hover); }
-.nav-tabs-item[data-bubblgum-motion]:not([data-active]):not(:hover) { --bg-doc-motion-fill: transparent; }
-:is(.nav-tabs-item[data-active],[data-component-part="tab-button"][data-active="true"])[data-bubblgum-motion] { --bg-doc-motion-fill: var(--bg-doc-selected); }
-[data-bubblgum-motion] > svg.bg-doc-motion-ink {
-  position: absolute;
-  display: block;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none;
-  max-height: none;
-  overflow: visible;
-  z-index: -1;
-  pointer-events: none;
-  flex: none;
-}
-svg.bg-doc-motion-ink path { fill: var(--bg-doc-motion-fill); stroke: none; }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  svg.bg-doc-motion-ink { display: none; }
+/* Bubblgum Motion (compositor version).
+   Based on the dense SoftBody release profile at bb07de7707f9466356578b7943f95fa71b17d0d8:
+   compression .13 × .4, expansion .35 × .4, recovery .05, persistence .73.
+   The sampled release curve has restrained overshoot for compact documentation
+   controls. No pointer tracking, SVG redraws, or JavaScript animation loop. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]) {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    background: transparent !important;
+    --bg-doc-motion-fill: var(--bg-doc-surface);
+    --bg-doc-motion-scale-x: 1;
+    --bg-doc-motion-scale-y: 1;
+    --bg-doc-motion-rebound: cubic-bezier(.2,.7,.3,1);
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]) {
+      --bg-doc-motion-rebound: linear(0, 1.093 4.17%, 1.203 8.33%, 1.291 16.67%, 1.214 33.33%, 1.114 50%, 1.043 66.67%, 1.007 83.33%, 1);
+    }
+  }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--bg-doc-motion-fill);
+    transform: scale(var(--bg-doc-motion-scale-x), var(--bg-doc-motion-scale-y));
+    transform-origin: center;
+    transition: transform 360ms var(--bg-doc-motion-rebound), background-color 120ms ease-out;
+  }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is(.nav-tabs-item:not([data-active])) { --bg-doc-motion-fill: transparent; }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is(.nav-tabs-item[data-active],[data-component-part="tab-button"][data-active="true"]) {
+    --bg-doc-motion-fill: var(--bg-doc-selected);
+  }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is([data-component-part="products-selector-trigger"][aria-expanded="true"]) {
+    --bg-doc-motion-fill: var(--bg-doc-hover);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):hover {
+      background: transparent !important;
+      --bg-doc-motion-fill: var(--bg-doc-hover);
+      --bg-doc-motion-scale-x: 1.015;
+      --bg-doc-motion-scale-y: 1.045;
+    }
+    :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is(.nav-tabs-item[data-active],[data-component-part="tab-button"][data-active="true"]):hover {
+      --bg-doc-motion-fill: var(--bg-doc-selected);
+    }
+  }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):active,
+  [role="tab"]:active > :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is([data-component-part="tab-button"]) {
+    transform: none;
+    --bg-doc-motion-scale-x: .97;
+    --bg-doc-motion-scale-y: .948;
+  }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):active::before,
+  [role="tab"]:active > :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is([data-component-part="tab-button"])::before {
+    transition: transform 90ms cubic-bezier(.2,.7,.3,1), background-color 120ms ease-out;
+  }
 }
