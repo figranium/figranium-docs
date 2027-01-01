@@ -68,7 +68,8 @@ body {
   font-weight: 500;
   font-variation-settings: 'ROND' 100;
   font-size: clamp(1.9rem, 2.6vw, 2.4rem);
-  line-height: 1.08;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
   letter-spacing: -.04em;
 }
 #content h2, #content h3, #content h4 {
@@ -147,7 +148,8 @@ code, pre, .font-mono, kbd, samp {
   font-variation-settings: 'ROND' 25;
   text-shadow: none;
 }
-.nav-tabs { align-items: center; gap: 4px; }
+.nav-tabs { align-items: center; gap: 6px; }
+.nav-tabs-item { scroll-margin-inline: 5px; }
 .nav-tabs-item {
   height: 36px;
   flex-shrink: 0;
@@ -243,7 +245,10 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
 [data-component-part="tabs-list"] {
   border: 0;
   gap: 4px;
-  padding-block: 3px;
+  /* Reserve a real gutter for pill motion, focus and horizontal scrolling. */
+  padding: 6px 5px;
+  scroll-padding-inline: 5px;
+  scrollbar-width: thin;
 }
 [data-component-part="tab-button"] {
   min-height: 36px;
@@ -275,6 +280,23 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   border-radius: calc(var(--bg-doc-radius-md) - 1px);
   box-shadow: none;
 }
+.code-block [data-component-part="scroll-area-viewport"],
+[data-table-wrapper] [data-component-part="scroll-area-viewport"] {
+  /* Keep commands on one line, but expose native horizontal scrolling. */
+  overflow-x: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--bg-doc-line) transparent;
+}
+.code-block [data-component-part="scroll-area-viewport"]::-webkit-scrollbar,
+[data-table-wrapper] [data-component-part="scroll-area-viewport"]::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+.code-block [data-component-part="scroll-area-viewport"]::-webkit-scrollbar-thumb,
+[data-table-wrapper] [data-component-part="scroll-area-viewport"]::-webkit-scrollbar-thumb {
+  background: var(--bg-doc-line);
+  border-radius: 6px;
+}
 .code-block [data-floating-buttons] button {
   border-radius: 50%;
   color: var(--bg-doc-secondary);
@@ -298,6 +320,10 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   border-color: var(--bg-doc-divider);
   background: var(--bg-doc-canvas);
 }
+[data-component-part="accordion-button"] { border-radius: calc(var(--bg-doc-radius-md) - 1px); }
+.accordion[open] > [data-component-part="accordion-button"] {
+  border-radius: calc(var(--bg-doc-radius-md) - 1px) calc(var(--bg-doc-radius-md) - 1px) 0 0;
+}
 [data-component-part="accordion-button"]:hover,
 .accordion[open] > [data-component-part="accordion-button"] {
   background: var(--bg-doc-surface);
@@ -310,6 +336,8 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
 [data-component-part="accordion-content"] { color: var(--bg-doc-text); }
 #content :not(pre) > code:not([data-language]) {
   border-radius: 6px;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 #content table { font-variant-numeric: tabular-nums; }
 #content table th {
@@ -324,7 +352,7 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   color: var(--bg-doc-secondary);
 }
 #content hr, #footer { border-color: var(--bg-doc-divider); }
-#content img:not(.nav-logo) { border-radius: var(--bg-doc-radius-sm); }
+/* Documentation screenshots and diagrams must preserve their full pixel bounds. */
 #pagination a {
   border-radius: var(--bg-doc-radius-pill);
   padding: 10px 16px;
@@ -405,13 +433,11 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .card:active, #search-bar-entry:active, #assistant-entry:active {
-    transform: scale(.985);
-  }
+  .card:active { transform: scale(.985); }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --bg-doc-motion: 0ms; }
-  .card:active, #search-bar-entry:active, #assistant-entry:active { transform: none; }
+  .card:active { transform: none; }
 }
 @media (forced-colors: active) {
   #navigation-items li[data-active] > a,
@@ -421,25 +447,38 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   .card { border: 1px solid CanvasText; }
 }
 
-/* Bubblgum Motion (compositor version).
-   Based on the dense SoftBody release profile at bb07de7707f9466356578b7943f95fa71b17d0d8:
-   compression .13 × .4, expansion .35 × .4, recovery .05, persistence .73.
-   The sampled release curve has restrained overshoot for compact documentation
-   controls. No pointer tracking, SVG redraws, or JavaScript animation loop. */
+/* Keep native text truncation and scroll clipping intact. The shell, label,
+   focus outline and hit area never move; only the painted pill compresses.
+   Reserve visible expansion for the padded content tab row. */
+#navbar :is(a, button):focus-visible,
+[data-search-item="item"]:focus-visible {
+  outline-offset: -2px;
+}
+#search-bar-entry { min-width: 0; }
+#search-bar-entry [data-search-item="trigger-label"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-search-item="trigger-hint"] { flex-shrink: 0; }
+[data-component-part="tabs-list"] > [role="tab"] { flex-shrink: 0; }
+[data-component-part="tab-button"] { white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]) {
     position: relative;
     isolation: isolate;
-    overflow: visible;
     background: transparent !important;
     --bg-doc-motion-fill: var(--bg-doc-surface);
     --bg-doc-motion-scale-x: 1;
     --bg-doc-motion-scale-y: 1;
     --bg-doc-motion-rebound: cubic-bezier(.2,.7,.3,1);
   }
+  /* Retain Bubblgum's fast, damped recovery, but bound it to the native
+     control's footprint (no overshoot across a clipping parent). */
   @supports (transition-timing-function: linear(0, 1)) {
     :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]) {
-      --bg-doc-motion-rebound: linear(0, 1.093 4.17%, 1.203 8.33%, 1.291 16.67%, 1.214 33.33%, 1.114 50%, 1.043 66.67%, 1.007 83.33%, 1);
+      --bg-doc-motion-rebound: linear(0, .78 12%, 1 28%, .96 45%, .99 65%, 1);
     }
   }
   :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"])::before {
@@ -452,29 +491,31 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
     background: var(--bg-doc-motion-fill);
     transform: scale(var(--bg-doc-motion-scale-x), var(--bg-doc-motion-scale-y));
     transform-origin: center;
-    transition: transform 360ms var(--bg-doc-motion-rebound), background-color 120ms ease-out;
+    transition: transform 260ms var(--bg-doc-motion-rebound), background-color 120ms ease-out;
   }
-  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is(.nav-tabs-item:not([data-active])) { --bg-doc-motion-fill: transparent; }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is(.nav-tabs-item:not([data-active])) {
+    --bg-doc-motion-fill: transparent;
+  }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is([data-component-part="products-selector-trigger"][aria-expanded="true"]) {
+    background: transparent !important;
+    --bg-doc-motion-fill: var(--bg-doc-hover);
+  }
   :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is(.nav-tabs-item[data-active],[data-component-part="tab-button"][data-active="true"]) {
     --bg-doc-motion-fill: var(--bg-doc-selected);
   }
-  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is([data-component-part="products-selector-trigger"][aria-expanded="true"]) {
-    --bg-doc-motion-fill: var(--bg-doc-hover);
-  }
+  :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):hover { background: transparent !important; }
   @media (hover: hover) and (pointer: fine) {
-    :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):hover {
-      background: transparent !important;
-      --bg-doc-motion-fill: var(--bg-doc-hover);
-      --bg-doc-motion-scale-x: 1.015;
-      --bg-doc-motion-scale-y: 1.045;
-    }
+    :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):hover { --bg-doc-motion-fill: var(--bg-doc-hover); }
     :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is(.nav-tabs-item[data-active],[data-component-part="tab-button"][data-active="true"]):hover {
       --bg-doc-motion-fill: var(--bg-doc-selected);
+    }
+    :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is([data-component-part="tab-button"]):hover {
+      --bg-doc-motion-scale-x: 1.015;
+      --bg-doc-motion-scale-y: 1.045;
     }
   }
   :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):active,
   [role="tab"]:active > :is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"]):is([data-component-part="tab-button"]) {
-    transform: none;
     --bg-doc-motion-scale-x: .97;
     --bg-doc-motion-scale-y: .948;
   }
