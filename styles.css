@@ -67,7 +67,7 @@ body {
   font-family: 'Bubblgum Sans', system-ui, sans-serif;
   font-weight: 500;
   font-variation-settings: 'ROND' 100;
-  font-size: clamp(2rem, 3.3vw, 2.75rem);
+  font-size: clamp(1.9rem, 2.6vw, 2.4rem);
   line-height: 1.08;
   letter-spacing: -.04em;
 }
@@ -77,7 +77,7 @@ body {
   font-variation-settings: 'ROND' 100;
   letter-spacing: -.025em;
 }
-#content h2 { font-size: 1.6rem; line-height: 1.2; }
+#content h2 { font-size: 1.5rem; line-height: 1.25; }
 #content h3 { font-size: 1.25rem; line-height: 1.3; }
 [data-layout-item="page-header"] p {
   color: var(--bg-doc-secondary);
@@ -102,6 +102,9 @@ code, pre, .font-mono, kbd, samp {
   color: var(--bg-doc-secondary);
 }
 #navbar .nav-logo { height: 28px; }
+#navigation-items > div + div { margin-top: 24px; }
+#navigation-items .sidebar-group-header { margin-bottom: 6px; }
+#navigation-items .sidebar-group-icon { color: var(--bg-doc-secondary); }
 [data-component-part="products-selector-trigger"],
 [data-search-item="trigger"], #assistant-entry,
 #theme-preference-menu-trigger {
@@ -113,6 +116,8 @@ code, pre, .font-mono, kbd, samp {
   filter: none;
   transition: background-color var(--bg-doc-motion), color var(--bg-doc-motion), transform var(--bg-doc-motion);
 }
+[data-component-part="products-selector-trigger"] { height: 36px; padding-inline: 14px; }
+#theme-preference-menu-trigger { min-width: 36px; min-height: 36px; }
 [data-component-part="products-selector-trigger"]:hover,
 [data-component-part="products-selector-trigger"][aria-expanded="true"],
 [data-search-item="trigger"]:hover, #assistant-entry:hover,
@@ -142,8 +147,21 @@ code, pre, .font-mono, kbd, samp {
   font-variation-settings: 'ROND' 25;
   text-shadow: none;
 }
-.nav-tabs-item, .nav-dropdown-item { border-radius: var(--bg-doc-radius-sm); }
-.nav-tabs-item[data-active], .nav-dropdown-item[data-active] { color: var(--bg-doc-link); }
+.nav-tabs { align-items: center; gap: 4px; }
+.nav-tabs-item {
+  height: 36px;
+  flex-shrink: 0;
+  padding-inline: 12px;
+  border-radius: 18px;
+  color: var(--bg-doc-secondary);
+  text-shadow: none;
+  transition: background-color var(--bg-doc-motion), color var(--bg-doc-motion);
+}
+.nav-tabs-item > div:last-child { display: none; }
+.nav-tabs-item:hover { background: var(--bg-doc-surface); color: var(--bg-doc-text); }
+.nav-tabs-item[data-active] { background: var(--bg-doc-selected); color: var(--bg-doc-on-selected); font-weight: 600; }
+.nav-dropdown-item { border-radius: var(--bg-doc-radius-sm); }
+.nav-dropdown-item[data-active] { color: var(--bg-doc-link); }
 [data-layout-item="toc-title"] { color: var(--bg-doc-text); }
 [data-layout-item="toc-item-link"] { color: var(--bg-doc-secondary); }
 [data-layout-item="toc-item-link"][data-active] { color: var(--bg-doc-link); font-weight: 600; }
@@ -154,15 +172,29 @@ code, pre, .font-mono, kbd, samp {
   border-radius: var(--bg-doc-radius-md);
   border-color: var(--bg-doc-divider);
   box-shadow: none;
-  padding: 6px;
+  padding: 5px;
 }
 [data-component-part="products-selector-item"] {
-  border-radius: var(--bg-doc-radius-sm);
+  /* 20px shell, 1px border and 5px padding. */
+  border-radius: calc(var(--bg-doc-radius-md) - 6px);
   color: var(--bg-doc-text);
   transition: background-color var(--bg-doc-motion);
 }
 [data-component-part="products-selector-item"]:is(:hover,:focus-visible) {
   background: var(--bg-doc-surface);
+}
+[data-component-part="products-selector-item"][data-selected="true"] {
+  background: var(--bg-doc-surface);
+}
+[data-component-part="products-selector-item"] .nav-dropdown-products-selector-item-title {
+  color: var(--bg-doc-text);
+  font-weight: 600;
+}
+[data-component-part="products-selector-item"] .nav-dropdown-products-selector-item-description {
+  color: var(--bg-doc-secondary);
+}
+[data-component-part="products-selector-item"][data-selected="true"] .nav-dropdown-products-selector-item-title {
+  color: var(--bg-doc-link);
 }
 
 /* Content components use shape and tone, with semantic warning colors intact. */
@@ -187,28 +219,95 @@ code, pre, .font-mono, kbd, samp {
 }
 [data-component-part="card-content"] { color: var(--bg-doc-secondary); }
 .card [data-component-part="card-icon"] { color: var(--bg-doc-link); }
-.callout { border-radius: var(--bg-doc-radius-md); }
-.callout[data-callout-type="note"] {
-  background: var(--bg-doc-surface);
-  color: var(--bg-doc-text);
-  border-color: var(--bg-doc-divider);
+.callout {
+  --bg-doc-status: var(--bg-doc-line);
+  --bg-doc-status-ink: var(--bg-doc-text);
+  --bg-doc-status-tint: 35%;
+  border-radius: var(--bg-doc-radius-md);
+  background: color-mix(in srgb, var(--bg-doc-status) var(--bg-doc-status-tint), var(--bg-doc-canvas));
+  border-color: transparent;
+  color: var(--bg-doc-status-ink);
 }
-.callout[data-callout-type="note"] [data-component-part="callout-icon"] { color: var(--bg-doc-link); }
-[data-component-part="tabs-list"] { border-color: var(--bg-doc-divider); }
+.callout[data-callout-type="info"] { --bg-doc-status: #a9d5ff; --bg-doc-status-ink: #254e79; }
+.callout[data-callout-type="tip"], .callout[data-callout-type="check"] { --bg-doc-status: #a8e6b1; --bg-doc-status-ink: #245c35; }
+.callout[data-callout-type="warning"] { --bg-doc-status: #ffe18a; --bg-doc-status-ink: #70500e; }
+.callout[data-callout-type="danger"] { --bg-doc-status: #ffadb8; --bg-doc-status-ink: #852b40; }
+html.dark .callout { --bg-doc-status-tint: 15%; }
+html.dark .callout[data-callout-type="info"] { --bg-doc-status-ink: #a9d5ff; }
+html.dark .callout[data-callout-type="tip"], html.dark .callout[data-callout-type="check"] { --bg-doc-status-ink: #a8e6b1; }
+html.dark .callout[data-callout-type="warning"] { --bg-doc-status-ink: #ffe18a; }
+html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
+.callout [data-component-part="callout-content"],
+.callout [data-component-part="callout-icon"] svg { color: var(--bg-doc-status-ink); }
+.callout[data-callout-type="note"] [data-component-part="callout-icon"] svg { color: var(--bg-doc-link); }
+[data-component-part="tabs-list"] {
+  border: 0;
+  gap: 4px;
+  padding-block: 3px;
+}
 [data-component-part="tab-button"] {
-  border-radius: var(--bg-doc-radius-pill);
-  padding-inline: 12px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--bg-doc-surface);
+  color: var(--bg-doc-secondary);
+  padding: 6px 16px;
+  margin: 0;
+  line-height: 24px;
   transition: background-color var(--bg-doc-motion), color var(--bg-doc-motion);
+}
+[data-component-part="tabs-list"] [role="tab"]:focus-visible {
+  outline: 2px solid var(--bg-doc-link);
+  outline-offset: -2px;
+  border-radius: 18px;
 }
 [data-component-part="tab-button"][data-active="true"] {
   color: var(--bg-doc-on-selected);
   background: var(--bg-doc-selected);
 }
-[data-component-part="tab-button"][data-active="false"]:hover { background: var(--bg-doc-surface); }
-[data-component-part="code-block-root"] {
+[data-component-part="tab-button"][data-active="false"]:hover { background: var(--bg-doc-hover); color: var(--bg-doc-text); }
+.code-block {
   border-radius: var(--bg-doc-radius-md);
-  box-shadow: inset 0 0 0 1px var(--bg-doc-divider);
+  border-color: var(--bg-doc-divider);
 }
+.code-block [data-component-part="code-block-root"] {
+  /* The wrapper supplies the sole 1px border; the inner surface follows its contour. */
+  border-radius: calc(var(--bg-doc-radius-md) - 1px);
+  box-shadow: none;
+}
+.code-block [data-floating-buttons] button {
+  border-radius: 50%;
+  color: var(--bg-doc-secondary);
+}
+.code-block [data-floating-buttons] button:hover { background: var(--bg-doc-hover); }
+.code-block [data-floating-buttons] button svg { color: var(--bg-doc-secondary); }
+[data-component-part="step-line"] { background: var(--bg-doc-divider); }
+[data-component-part="step-indicator"] {
+  background: var(--bg-doc-surface);
+  color: var(--bg-doc-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+[data-component-part="step-title"] {
+  color: var(--bg-doc-text);
+  font-weight: 600;
+  font-variation-settings: 'ROND' 35;
+}
+.accordion {
+  border-radius: var(--bg-doc-radius-md);
+  border-color: var(--bg-doc-divider);
+  background: var(--bg-doc-canvas);
+}
+[data-component-part="accordion-button"]:hover,
+.accordion[open] > [data-component-part="accordion-button"] {
+  background: var(--bg-doc-surface);
+}
+[data-component-part="accordion-title"] {
+  color: var(--bg-doc-text);
+  font-weight: 550;
+}
+[data-component-part="accordion-caret-right"] svg { color: var(--bg-doc-secondary); }
+[data-component-part="accordion-content"] { color: var(--bg-doc-text); }
 #content :not(pre) > code:not([data-language]) {
   border-radius: 6px;
 }
@@ -257,7 +356,7 @@ code, pre, .font-mono, kbd, samp {
 [data-search-item="input"] { color: var(--bg-doc-text); }
 [data-search-item="input"]::placeholder { color: var(--bg-doc-secondary); opacity: 1; }
 [data-search-item="item"] {
-  border-radius: var(--bg-doc-radius-sm);
+  border-radius: var(--bg-doc-radius-md);
   transition: background-color var(--bg-doc-motion);
 }
 [data-search-item="item"][data-highlighted] { background: var(--bg-doc-surface); }
@@ -268,6 +367,33 @@ code, pre, .font-mono, kbd, samp {
   border-radius: calc(var(--bg-doc-search-header-radius, 25px) - var(--bg-doc-search-action-inset, 9px));
 }
 
+/* Floating assistant composer: match the 20px shell and inset circle, while
+   leaving the assistant's expansion, keyboard operation and sticky layout intact. */
+.chat-assistant-floating-input div:has(> div > textarea.chat-assistant-input) {
+  border-radius: var(--bg-doc-radius-md);
+  border-color: var(--bg-doc-divider);
+  background: var(--bg-doc-canvas);
+}
+.chat-assistant-floating-input div:has(> div > textarea.chat-assistant-input):focus-within {
+  border-color: var(--bg-doc-link);
+}
+.chat-assistant-input { color: var(--bg-doc-text); }
+.chat-assistant-input::placeholder { color: var(--bg-doc-secondary); opacity: 1; }
+.chat-assistant-floating-input .chat-assistant-send-button {
+  width: 24px;
+  height: 24px;
+  right: 7px;
+  bottom: 7px;
+  border-radius: 12px;
+  background: var(--bg-doc-selected);
+  color: var(--bg-doc-on-selected);
+}
+.chat-assistant-floating-input .chat-assistant-send-button svg { color: inherit; }
+.chat-assistant-floating-input .chat-assistant-send-button:disabled {
+  background: var(--bg-doc-surface);
+  color: var(--bg-doc-secondary);
+  opacity: .7;
+}
 #navbar :is(a, button):focus-visible,
 #navigation-items a:focus-visible,
 #table-of-contents a:focus-visible,
