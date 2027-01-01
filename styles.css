@@ -157,7 +157,7 @@ code, pre, .font-mono, kbd, samp {
   text-shadow: none;
   transition: background-color var(--bg-doc-motion), color var(--bg-doc-motion);
 }
-.nav-tabs-item > div:last-child { display: none; }
+.nav-tabs-item > div:last-of-type { display: none; }
 .nav-tabs-item:hover { background: var(--bg-doc-surface); color: var(--bg-doc-text); }
 .nav-tabs-item[data-active] { background: var(--bg-doc-selected); color: var(--bg-doc-on-selected); font-weight: 600; }
 .nav-dropdown-item { border-radius: var(--bg-doc-radius-sm); }
@@ -419,4 +419,39 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
     outline: 2px solid Highlight;
   }
   .card { border: 1px solid CanvasText; }
+}
+
+/* Bubblgum Motion: procedural contour layer on native Mintlify controls.
+   The layout, labels, accessible focus ring and hit areas remain stationary. */
+:is(#search-bar-entry,#assistant-entry,[data-component-part="products-selector-trigger"],#theme-preference-menu-trigger,.nav-tabs-item,[data-component-part="tab-button"])[data-bubblgum-motion] {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  background-color: transparent !important;
+  z-index: var(--bg-doc-motion-priority, auto);
+}
+[data-bubblgum-motion] { --bg-doc-motion-fill: var(--bg-doc-surface); }
+[data-bubblgum-motion]:hover {
+  --bg-doc-motion-fill: var(--bg-doc-hover);
+}
+:is(#search-bar-entry,#assistant-entry)[data-bubblgum-motion]:active { transform: none; }
+[data-component-part="products-selector-trigger"][data-bubblgum-motion][aria-expanded="true"] { --bg-doc-motion-fill: var(--bg-doc-hover); }
+.nav-tabs-item[data-bubblgum-motion]:not([data-active]):not(:hover) { --bg-doc-motion-fill: transparent; }
+:is(.nav-tabs-item[data-active],[data-component-part="tab-button"][data-active="true"])[data-bubblgum-motion] { --bg-doc-motion-fill: var(--bg-doc-selected); }
+[data-bubblgum-motion] > svg.bg-doc-motion-ink {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+  flex: none;
+}
+svg.bg-doc-motion-ink path { fill: var(--bg-doc-motion-fill); stroke: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  svg.bg-doc-motion-ink { display: none; }
 }
