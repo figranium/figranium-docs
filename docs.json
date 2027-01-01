@@ -434,7 +434,7 @@
   },
   "fonts": {
     "family": "Bubblgum Sans",
-    "source": "https://cdn.jsdelivr.net/npm/bubblgum@0.1.0/fonts/webfonts/BubblgumSans-Variable.woff2",
+    "source": "/fonts/BubblgumSans-Variable.woff2",
     "format": "woff2",
     "weight": 400
   },
