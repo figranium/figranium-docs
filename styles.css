@@ -297,6 +297,24 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   background: var(--bg-doc-line);
   border-radius: 6px;
 }
+@supports selector(::-webkit-scrollbar) {
+  .code-block [data-component-part="scroll-area-viewport"],
+  [data-table-wrapper] [data-component-part="scroll-area-viewport"] {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+  .code-block [data-component-part="scroll-area-viewport"]::-webkit-scrollbar-track,
+  [data-table-wrapper] [data-component-part="scroll-area-viewport"]::-webkit-scrollbar-track {
+    background: transparent;
+    margin-inline: 14px;
+  }
+  .code-block [data-component-part="scroll-area-viewport"]::-webkit-scrollbar-button,
+  [data-table-wrapper] [data-component-part="scroll-area-viewport"]::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+    width: 0;
+  }
+}
 .code-block [data-floating-buttons] button {
   border-radius: 50%;
   color: var(--bg-doc-secondary);
@@ -340,6 +358,12 @@ html.dark .callout[data-callout-type="danger"] { --bg-doc-status-ink: #ffadb8; }
   white-space: normal;
 }
 #content table { font-variant-numeric: tabular-nums; }
+/* Keep technical identifiers intact; the table's native scroll viewport
+   accommodates wider columns instead of splitting a variable name. */
+#content :is(td, th) code:not([data-language]) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 #content table th {
   background: var(--bg-doc-surface);
   color: var(--bg-doc-text);
